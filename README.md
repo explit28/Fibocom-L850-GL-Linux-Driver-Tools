@@ -15,8 +15,6 @@
 
 Use the GNOME extension to switch LTE, choose an APN, read the signal and resume a data session. If your modem already works, start here and skip the firmware steps. The extension requires the separate [XMM7360 SPAT PCIe driver and utilities](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26). It provides its own tile in Quick Settings.
 
-The 16 GB ThinkPad X380 Yoga running coreboot, Arch Linux and GNOME 51.2 carried LTE traffic on a roaming MEO SIM. Version 2.3 was confirmed working. Version 2.4 keeps that connection logic and adds a full installer and English and German messages. It defaults to English unless the active message locale is German.
-
 ### GNOME extension preview · 2.4
 
 These illustrations use the 2.4 interface code with sample data. The layout is a reconstruction. Open the arrow beside **LTE · L850** to see the signal and serving network or choose **APN and profiles…**.
@@ -41,18 +39,16 @@ Unmodified [screenshot by Michael Ruck](https://github.com/michaelruck/fibocom-l
 
 ## USB recovery and firmware update
 
-A documented, hardware-tested recovery for a Fibocom L850-GL (Intel XMM7360) that enumerates on PCIe but exposes no usable modem interfaces. The recovery uses the modem's **native USB bootloader** rather than Windows' PCIe USB device emulation.
+The recovery tools use the modem’s **native USB bootloader** to restore firmware when the L850-GL appears on PCIe but exposes no usable modem ports.
 
-**Tested on 24 December 2026:** ThinkPad X380 Yoga (8 GB / i7-8550U), original Lenovo BIOS, Ubuntu, kernel 6.8.0-149-generic; PCI ID 8086:7360, subsystem 8086:0020 (Lenovo 5003 firmware). The PCIe endpoint was 0000:3f:00.0, root port 0000:00:1d.3, ACPI device `\_SB_.PCI0.RP12.PXSX`.
-
-Both recovery to 20.86 and upgrade to 27.30 completed successfully. After a full power interruption, the modem was detected through Linux IOSM and ModemManager, reporting firmware revision **18500.5001.07.05.27.30**. The separate 16 GB X380 Yoga subsequently passed LTE data tests with SPAT under Arch Linux. The firmware procedure below was performed on the 8 GB machine with the original BIOS.
+**Check compatibility before flashing.** The scripts target the Lenovo 5003 module (`8086:7360`, subsystem `8086:0020`) and the PCIe and ACPI mapping of the ThinkPad X380 Yoga with the original Lenovo BIOS. These restrictions apply to firmware recovery and updates only.
 
 ## Firmware downloads
 
-| Package | Purpose | Result on test device |
-| --- | --- | --- |
-| [L850-USB-Recovery-5003.zip](L850-USB-Recovery-5003.zip) | Restore signed 2019 firmware 18500.5001.00.01.20.86 / 5003.05 | Successful |
-| [L850-USB-Update-27.30-5003.zip](L850-USB-Update-27.30-5003.zip) | Upgrade to signed 2022 firmware 18500.5001.00.05.27.30 / 5003.11 | Successful after full power interruption |
+| Package | Purpose |
+| --- | --- |
+| [L850-USB-Recovery-5003.zip](L850-USB-Recovery-5003.zip) | Restore signed 2019 firmware 18500.5001.00.01.20.86 / 5003.05 |
+| [L850-USB-Update-27.30-5003.zip](L850-USB-Update-27.30-5003.zip) | Upgrade to signed 2022 firmware 18500.5001.00.05.27.30 / 5003.11 |
 
 The ZIPs contain Lenovo firmware, the original Intel/Fibocom `FlsTool` and `MiniDownloadTool`, our Python wrapper and a README. The independently written wrapper sources are available as [recover-20.86.py](recover-20.86.py) and [recover-27.30.py](recover-27.30.py). Run the copy named `recover.py` **inside the appropriate extracted ZIP**, alongside its binaries and firmware.
 
@@ -60,7 +56,7 @@ The ZIPs contain Lenovo firmware, the original Intel/Fibocom `FlsTool` and `Mini
 
 ## 1. Prerequisites and risks
 
-- These packages are specifically for the tested Lenovo **8086:0020 / 5003** module on the X380 Yoga with the original Lenovo BIOS. Do not use them with HP 5001, other Lenovo 5005/5021/5029 or unknown variants.
+- Use the firmware package matching the modem’s subsystem. HP 5001, Lenovo 5005/5021/5029 and unknown variants are unsupported.
 - Firmware flashing can render a modem unusable. Connect the power adapter and install a charged battery (at least 25%). Do not suspend, unplug power, reboot or interrupt a running flash. The wrapper explicitly asks for confirmation.
 - Use the local console, or SSH over Ethernet/Wi-Fi (not the modem being updated). Use a persistent terminal session if the SSH connection is unstable.
 - The script checks IDs, ACPI path, root port, link-control value, firmware/tool hashes and power state before flashing. It aborts rather than guessing if they differ.
@@ -76,7 +72,7 @@ sudo modprobe acpi_call
 ls -l /proc/acpi/call
 ```
 
-If Secure Boot prevents loading the DKMS module, use a properly signed/enrolled module or follow your distribution's documented procedure. The test system had Secure Boot disabled.
+If Secure Boot prevents loading the DKMS module, use a properly signed/enrolled module or follow your distribution's documented procedure.
 
 ## 2. Diagnose the modem
 
@@ -90,7 +86,7 @@ ls -l /dev/wwan* 2>/dev/null
 mmcli -L
 ```
 
-For this test device, verify the expected PCIe root port and ACPI path:
+Verify the PCIe endpoint, root port and ACPI path before using the recovery scripts.
 
 ```bash
 cat /sys/bus/pci/devices/0000:3f:00.0/firmware_node/path
@@ -98,11 +94,11 @@ sudo setpci -s 00:1d.3 CAP_EXP+10.w
 sudo setpci -s 3f:00.0 08.l 2c.l
 ```
 
-Expected normal class/subsystem dwords: `0d400001` / `00208086`; tested root-port Link Control: `0042`. The PCI addresses may differ on other machines. Do not substitute guessed addresses into register-write or ACPI-reset commands.
+The scripts expect endpoint `0000:3f:00.0`, root port `0000:00:1d.3`, ACPI path `\_SB_.PCI0.RP12.PXSX` and Link Control `0042`. The normal class and subsystem register values are `0d400001` and `00208086`. If the hardware mapping differs, stop here. Do not substitute guessed addresses into register writes or ACPI resets.
 
 ## 3. Recover with 20.86
 
-Download the first ZIP above to your home directory (if using another computer, copy over SSH, e.g. `scp L850-USB-Recovery-5003.zip user@Yoga:~/`).
+Download the recovery ZIP to your home directory. To transfer it over SSH, replace `user@host` with the target account and hostname in `scp L850-USB-Recovery-5003.zip user@host:~/`.
 
 ```bash
 cd ~
@@ -135,7 +131,7 @@ sudo poweroff
 
 Start the machine again. **If the modem is missing, unclassified, or has unassigned BARs, completely remove power from the modem** (a normal reboot or unplugging the charger alone may not be enough with an internal battery connected).
 
-On the original Lenovo BIOS of the X380 Yoga, the following resolved the post-update initialisation issue:
+To disconnect the internal battery through the original Lenovo BIOS on the X380 Yoga, follow these steps.
 
 1. Boot to BIOS setup (F1).
 2. Disconnect the AC adapter.
@@ -155,7 +151,7 @@ mmcli -L
 mmcli -m 0 | grep -i firmware
 ```
 
-On the test machine, IOSM attached `wwan0xmmrpc0`, `wwan0at0` and `wwan0at1`; ModemManager detected the Fibocom L850. No native modem USB interfaces are expected in normal PCIe operation.
+Look for the IOSM ports `wwan0xmmrpc0`, `wwan0at0` and `wwan0at1` and a Fibocom L850 entry in ModemManager. Normal PCIe operation does not require the modem to appear in `lsusb`.
 
 ## 6. Upgrade to 27.30 in a separate directory
 
@@ -174,7 +170,7 @@ sudo python3 recover.py --flash
 
 Type `FLASH`. Wait for `Upgrade Success` and exit 0. Repeat step 4, including a complete power interruption if needed, and step 5.
 
-The test modem reported:
+Example firmware revision after the upgrade
 
 ```text
 firmware revision: 18500.5001.07.05.27.30

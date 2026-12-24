@@ -15,8 +15,6 @@
 
 Die Erweiterung steuert LTE über die GNOME-Schnelleinstellungen. Sie verwaltet APNs, zeigt die Signalstärke an und kann eine vorhandene Datensitzung wiederverwenden. Voraussetzung ist der separat installierte [SPAT-Treiber für XMM7360](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26). Für ein funktionierendes Modem ist kein Firmware-Update erforderlich.
 
-Version 2.3 funktionierte auf dem X380 Yoga mit 16 GB RAM, coreboot und GNOME 51.2. Version 2.4 unterstützt eine Neuinstallation und das direkte Update von 2.3. Bei deutscher Systemsprache erscheint die Oberfläche automatisch auf Deutsch. Sonst verwendet sie Englisch.
-
 ### Vorschau der GNOME-Erweiterung 2.4
 
 Die Abbildungen zeigen das Menü und die APN-Einstellungen mit Beispieldaten. Beschriftungen und Werte stammen aus dem 2.4-Code. Das Layout ist nachgebildet.
@@ -41,12 +39,14 @@ Unveränderter [Screenshot von Michael Ruck](https://github.com/michaelruck/fibo
 
 ## USB-Recovery und Firmware-Update
 
-Am 24.12.2026 auf einem ThinkPad X380 Yoga (8 GB, i7-8550U, originales Lenovo-BIOS, Ubuntu mit Kernel 6.8.0-149-generic) erfolgreich getestet. Das Modem war über PCIe sichtbar, stellte aber keine WWAN-Schnittstellen zur Verfügung. Die Wiederherstellung über den nativen USB-Bootloader und das anschließende Update funktionierten. Nach vollständiger Stromunterbrechung meldete ModemManager Firmware **18500.5001.07.05.27.30**. Auf dem zweiten X380 Yoga mit 16 GB RAM und coreboot funktionierte die LTE-Datenverbindung anschließend unter Arch Linux mit SPAT.
+Die Wiederherstellung über den **nativen USB-Bootloader** ist für Module gedacht, die über PCIe erkannt werden, aber keine nutzbaren Modemanschlüsse bereitstellen.
+
+**Vor dem Flashen die Kompatibilität prüfen.** Die Skripte setzen die Modulvariante Lenovo 5003 (`8086:7360`, Subsystem `8086:0020`) und die PCIe- und ACPI-Zuordnung des ThinkPad X380 Yoga mit Original-BIOS voraus. Diese Einschränkungen gelten nur für die Firmware-Wiederherstellung und das Firmware-Update.
 
 ## Firmware-Downloads
 
 - [L850-USB-Recovery-5003.zip](L850-USB-Recovery-5003.zip) — Firmware 20.86 / 5003.05, Wiederherstellung.
-- [L850-USB-Update-27.30-5003.zip](L850-USB-Update-27.30-5003.zip) — Firmware 27.30 / 5003.11, erfolgreich aktualisiert.
+- [L850-USB-Update-27.30-5003.zip](L850-USB-Update-27.30-5003.zip) — Firmware 27.30 / 5003.11, Aktualisierung.
 - [SHA256-Prüfsummen](SHA256SUMS)
 - [Quellcode Recovery](recover-20.86.py), [Quellcode Update](recover-27.30.py)
 
@@ -64,7 +64,7 @@ sudo modprobe acpi_call
 ls -l /proc/acpi/call
 ```
 
-Falls Secure Boot das DKMS-Modul blockiert, ein korrekt signiertes Modul beziehungsweise die dokumentierte Prozedur der Distribution verwenden. Beim Test war Secure Boot deaktiviert.
+Falls Secure Boot das DKMS-Modul blockiert, ein korrekt signiertes Modul beziehungsweise die dokumentierte Prozedur der Distribution verwenden.
 
 ## 2. Diagnose
 
@@ -81,17 +81,17 @@ sudo setpci -s 00:1d.3 CAP_EXP+10.w
 sudo setpci -s 3f:00.0 08.l 2c.l
 ```
 
-Beim getesteten X380 Yoga: PCIe-Endpoint 3f:00.0, Root-Port 00:1d.3, ACPI-Pfad `\_SB_.PCI0.RP12.PXSX`, Link-Control 0042. Normale Klasse/Subsystem: `0d400001` und `00208086`. Nicht blind auf andere Geräte übertragen.
+Die Skripte erwarten den PCIe-Endpunkt `0000:3f:00.0`, den Root-Port `0000:00:1d.3`, den ACPI-Pfad `\_SB_.PCI0.RP12.PXSX` und den Link-Control-Wert `0042`. Die normalen Registerwerte für Klasse und Subsystem sind `0d400001` und `00208086`. Bei abweichender Hardwarezuordnung hier abbrechen.
 
 ## 3. Recovery auf 20.86
 
-ZIP herunterladen beziehungsweise per SCP übertragen:
+Die ZIP-Datei im Home-Verzeichnis speichern oder per SCP übertragen. Dabei `user@host` durch den Benutzernamen und den Hostnamen des Zielrechners ersetzen.
 
 ```bash
-scp L850-USB-Recovery-5003.zip user@Yoga:~/
+scp L850-USB-Recovery-5003.zip user@host:~/
 ```
 
-Auf dem Yoga:
+Auf dem Zielrechner die Dateien entpacken und die Voraussetzungen prüfen.
 
 ```bash
 cd ~
@@ -123,7 +123,7 @@ sudo poweroff
 Wenn das Gerät nach dem Start nicht funktioniert, vollständige Stromunterbrechung:
 
 1. Ins Lenovo-BIOS (F1) gehen, Netzteil abziehen.
-2. **Config → Power → Disable Built-in Battery** ausführen. Das Yoga schaltet sich aus.
+2. **Config → Power → Disable Built-in Battery** ausführen. Der Rechner schaltet sich aus.
 3. Etwa 30 Sekunden warten, Netzteil anschließen und einschalten.
 
 Dieser Schritt hat das konkrete Initialisierungsproblem nach dem 27.30-Update behoben. Anschließend wieder für ausreichende Akkuladung und Netzstrom sorgen.

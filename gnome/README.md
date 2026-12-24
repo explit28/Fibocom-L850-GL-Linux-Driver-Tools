@@ -2,7 +2,7 @@
 
 Control LTE from GNOME Quick Settings or the terminal on Arch Linux. This package works with the [SPAT PCIe driver](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26) for the Intel XMM7360. It supplies a Shell extension and a local helper. It leaves the driver, firmware and NetworkManager profiles alone.
 
-**Choose this package for a clean installation or an upgrade from 2.3.** A working modem needs no firmware flash. The 2.3 connection logic has been used on a ThinkPad X380 Yoga with GNOME 51.2. The 2.4 localization and installer have not yet been verified on that hardware.
+**Choose this package for a clean installation or an upgrade from 2.3.** A working modem needs no firmware flash.
 
 ## GNOME extension preview · 2.4
 
@@ -25,7 +25,7 @@ Unmodified [screenshot by Michael Ruck](https://github.com/michaelruck/fibocom-l
 
 ## Before installation
 
-Use your regular GNOME account. You need sudo for installation, a running systemd system with logind, GNOME Shell 51, iproute2, Python, pyroute2, configargparse and Python D-Bus bindings. The installer targets the Arch packages and filesystem layout below. The reference build used SPAT commit 27c1b26.
+Use your regular GNOME account. You need sudo for installation, a running systemd system with logind, GNOME Shell 51, iproute2, Python, pyroute2, configargparse and Python D-Bus bindings. The installer targets the Arch packages and filesystem layout below. See [SPAT revision 27c1b26](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26) for the utility interface used here.
 
 ~~~bash
 gnome-shell --version
@@ -63,7 +63,7 @@ The extension UUID and profile keys stay stable. The custom slot is called Custo
 
 Open the arrow beside LTE · L850, choose **APN and profiles…**, select a slot, enter your carrier's APN and apply. Click the tile to connect. The SPAT slot reads the APN from /etc/xmm7360. MEO, o2 and Custom are independent slots, initially empty. A profile change applies on the next connection. The network shown while roaming can differ from the SIM provider.
 
-The following example uses the APN that worked with the test MEO SIM. Replace it with the APN for your plan. Connecting can incur data or roaming charges.
+The example uses the MEO profile with the APN `internet`. Use the APN supplied by your carrier. Connecting can incur data or roaming charges.
 
 ~~~bash
 l850ctl save MEO internet 30

@@ -2,7 +2,7 @@
 
 ## Observed problem and solution
 
-Before recovery, the modem enumerated as an Intel XMM7360 PCIe device, but IOSM did not expose WWAN ports. ModemManager found no modem, on both the custom-coreboot machine and the original-BIOS test setup. Windows 10 with original Lenovo BIOS also did not expose a normal mobile broadband interface. Windows showed USB device 8087:0ACC under the PCIe XMM7360's emulated root hub (confirmed by the PnP parent chain), but its flash attempts failed during transfer of a 131068-byte PSI stage (Win32 error 87). The observed Windows interface is not the native USB bootloader.
+A modem may appear as an Intel XMM7360 PCIe device without exposing WWAN ports to IOSM or ModemManager. On Windows, check the parent device of `8087:0ACC`. If it appears below the XMM7360 emulated root hub, it uses PCIe USB emulation. The Linux recovery procedure waits for the native bootloader `8087:07f5`.
 
 Under Linux, disabling the PCIe link and invoking the Lenovo ACPI device reset produced a native USB bootloader 8087:07f5 for approximately 1.2 seconds. Polling with lsusb after a delay missed it. Analysis of the original MiniDownloadTool showed libusb enumeration and explicit support for 8087:07f5, with a 100 ms polling interval and nominal 60 s detection timeout. We did not change the original downloader protocol or executable.
 
@@ -88,19 +88,14 @@ Related prior work: [xmm7360-usb-modeswitch](https://github.com/xmm7360/xmm7360-
 ## Limitations
 
 - This is a device-specific recovery recipe, not a general L850 flashing service.
-- The 20.86 wrapper's misleading warning after an ACPI 0x0 return was harmless on the tested device and is corrected in the 27.30 wrapper by stripping trailing NUL characters.
+- The 20.86 wrapper can report an unexpected ACPI `0x0` return even after a successful reset. Check the downloader result. The 27.30 wrapper strips trailing NUL characters before comparing the value.
 - The older firmware should not be assumed to be safe on other module versions or to bypass any firmware anti-rollback mechanism.
-- The successful recovery, version update and ModemManager detection were verified. The firmware procedure was performed on the original-BIOS machine. The separate coreboot system was used for LTE operation.
 
+## LTE operation with SPAT
 
-## LTE operation on the 16 GB X380 Yoga
-
-On 24 December 2026 the recovered card was used on a second X380 Yoga with coreboot, Arch Linux, kernel 7.3.9-arch1-1 and GNOME Shell 51.2. The PCI endpoint here was 05:00.0. The installed SPAT packages used revision 27c1b26. The original Ubuntu flash procedure and its PCI addresses belong to the first machine.
-
-- With IOSM, the modem sometimes appeared with a missing class or subsystem at boot. On other boots the Intel plugin detected AT and XMMRPC ports. These observations do not identify a single underlying cause.
-- With SPAT, a German serving network was visible while the MEO SIM was roaming. The APN used in the successful session was internet. The serving network alone cannot identify the inserted SIM.
-- The SPAT D-Bus path raised a NameError for devpath when NetworkManager had no corresponding wwan0 device. A manually added IPv4 route worked after a confirmed data-channel response. Other attempts had an address and route but no working data traffic.
-- Version 2.2 reported successful setup in 6.2 seconds. Five out of five IPv4 pings bound to wwan0 returned. After the interface was lowered and raised with a metric-1000 default route, all five pings again returned on the same address. This motivated the guarded session reuse in 2.3.
-- The owner confirmed version 2.3 working. Version 2.4 changes installation and localization. It still uses the SPAT data-channel logic. A resumed link can survive a local toggle while a network session may expire independently. DNS with Wi-Fi disconnected was not established by the numeric-IP test.
+- **Driver detection.** Verify that the PCI class and subsystem are populated before diagnosing the desktop extension. The GNOME helper expects the `xmm7360` driver, `wwan0` and `/dev/xmm0/rpc`.
+- **Roaming.** The displayed operator identifies the serving network. The SIM provider may differ.
+- **Data channel.** When NetworkManager has no device path for `wwan0`, the SPAT D-Bus handoff can fail with a `devpath` error. The helper skips this handoff, checks the modem’s setup response and adds a missing IPv4 default route with metric 1000.
+- **Reconnection.** The modem can retain a data session while the interface is down. Version 2.3 introduced guarded reuse to avoid opening a second channel. If the network session expires, the interface can still have an address and route. Check traffic through `wwan0` and DNS separately.
 
 See the [GNOME guide](gnome/README.md) and [package history](gnome/packages/README.md) for permissions, commands and limitations.

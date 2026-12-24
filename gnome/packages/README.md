@@ -83,7 +83,7 @@ unzip L850-Update-2.2.zip
 
 ### 2.3 · Session reuse
 
-Requires 2.2. After a successful connection the modem could retain its data channel when the interface went down. Reopening the channel could fail even when the interface still had an address. This version can bring the same link back up without repeating the full setup. The owner confirmed 2.3 working on the X380 Yoga.
+Requires 2.2. After a successful connection the modem could retain its data channel when the interface went down. Reopening the channel could fail even when the interface still had an address. This version can bring the same link back up without repeating the full setup.
 
 ~~~bash
 unzip L850-Update-2.3.zip
