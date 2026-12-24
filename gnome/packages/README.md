@@ -1,6 +1,6 @@
 # Package guide and development history
 
-Start with [2.4](L850-Update-2.4.zip?raw=1) for a new GNOME 51 installation or a working 2.3 system. See the [installation and command reference](../README.md). The older packages below are preserved in their original form, including their German text. This English guide explains how to use each one.
+Start with [2.5](L850-Update-2.5.zip?raw=1) for a new GNOME 51 installation or a working 2.4 system. See the [installation and command reference](../README.md). The older packages below are preserved in their original form, including their German text. This English guide explains how to use each one.
 
 ## Choose a package
 
@@ -12,6 +12,7 @@ Start with [2.4](L850-Update-2.4.zip?raw=1) for a new GNOME 51 installation or a
 | [L850-Update-2.2.zip](L850-Update-2.2.zip?raw=1) | 2.1 | Confirmed data channel, IPv4 route and link DNS |
 | [L850-Update-2.3.zip](L850-Update-2.3.zip?raw=1) | 2.2 | Reuse a working LTE session |
 | [L850-Update-2.4.zip](L850-Update-2.4.zip?raw=1) | Clean installation or 2.3 | English by default, German from the session locale, full installer |
+| [L850-Update-2.5.zip](L850-Update-2.5.zip?raw=1) | Clean installation or 2.4 | One default profile, editable APNs, profile selection and deletion |
 
 All GNOME packages depend on a working [SPAT driver](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26) and its Arch utilities. The original source for each stage is inside the corresponding archive or patch. The [current source](../) can be browsed directly.
 
@@ -24,7 +25,7 @@ sha256sum -c SHA256SUMS
 For downloaded files, keep the archive and checksum file together and check only the package you downloaded.
 
 ~~~bash
-grep '  L850-Update-2.4.zip$' SHA256SUMS | sha256sum -c -
+grep '  L850-Update-2.5.zip$' SHA256SUMS | sha256sum -c -
 ~~~
 
 ## Historical installation sequence
@@ -105,7 +106,18 @@ unzip L850-Update-2.4.zip
 (cd L850-Update-2.4 && bash install.sh --check && bash install.sh --install)
 ~~~
 
-Sign out and back in to load GNOME code. See [2.4 operation, permissions and rollback](../README.md).
+Sign out and back in to load GNOME code.
+
+### 2.5 · Manage APN profiles
+
+Install from scratch or over 2.4. Populated 2.4 profiles are imported as editable entries. The old profile file is retained for rollback. Select **APN and profiles…** in the LTE menu to add, edit or delete custom profiles. The current connection stays up when you change the saved selection.
+
+~~~bash
+unzip L850-Update-2.5.zip
+(cd L850-Update-2.5 && bash install.sh --check && bash install.sh --install)
+~~~
+
+Sign out and back in to load GNOME code. See [2.5 operation, permissions and rollback](../README.md).
 
 ### Roll back one stage
 
@@ -113,6 +125,7 @@ Use only the command corresponding to the installed upgrade, from the original e
 
 | Installed upgrade | Command |
 | --- | --- |
+| 2.5 over 2.4 | `bash L850-Update-2.5/install.sh --rollback` |
 | 2.4 over 2.3 | `bash L850-Update-2.4/install.sh --rollback` |
 | 2.3 over 2.2 | `bash L850-Update-2.3/install.sh --rollback` |
 | 2.2 over 2.1 | `bash L850-Update-2.2/install.sh --rollback` |

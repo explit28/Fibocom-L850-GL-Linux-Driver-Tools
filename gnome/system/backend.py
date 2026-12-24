@@ -7,7 +7,7 @@ from contextlib import contextmanager
 ROOT = Path('/var/lib/l850-spat51')
 RPC = Path('/usr/lib/xmm7360-pci-spat/rpc')
 NET = Path('/sys/class/net/wwan0')
-SLOTS = ('SPAT', 'MEO', 'o2', 'Eigen')
+DEFAULT = 'Default'
 IP = '/usr/bin/ip'
 
 class Fail(Exception):
@@ -43,24 +43,78 @@ def default_apn():
     return ''
 
 def config():
-    cfg = {'profile':'SPAT','apns':{'MEO':'','o2':'','Eigen':''},'interval':30}
-    if (ROOT/'profiles.json').exists():
-        cfg.update(json.loads((ROOT/'profiles.json').read_text()))
-    cfg['apns']['SPAT'] = default_apn()
+    # Keep profiles.json intact for rollback. Import only populated legacy slots.
+    target = ROOT / 'profiles-25.json'
+    if target.exists():
+        cfg = json.loads(target.read_text())
+    else:
+        cfg = dict(profile=DEFAULT, apns={DEFAULT: ''}, interval=30)
+        legacy = ROOT / 'profiles.json'
+        if legacy.exists():
+            old = json.loads(legacy.read_text())
+            for name, value in old.get('apns', {}).items():
+                if name != 'SPAT' and validate(value):
+                    cfg['apns'][name] = value
+            if old.get('profile') in cfg['apns']:
+                cfg['profile'] = old['profile']
+            cfg['interval'] = old.get('interval', 30)
+    # An empty override follows SPAT without ever writing /etc/xmm7360.
+    cfg['inherited'] = not cfg['apns'][DEFAULT]
+    if cfg['inherited']:
+        cfg['apns'][DEFAULT] = default_apn()
     return cfg
 
-def save(cfg, name, apn, poll):
-    if name not in SLOTS or poll not in ('0','15','30','60','120'):
-        raise Fail('Invalid profile or interval.')
-    if name != 'SPAT':
-        if not validate(apn):
-            raise Fail('Invalid APN. Use 1–100 letters, digits, dots, underscores or hyphens. Start with a letter or digit.')
-        cfg['apns'][name] = apn
-    cfg.update(profile=name, interval=int(poll))
-    data = {**cfg,'apns':{k:cfg['apns'][k] for k in SLOTS[1:]}}
-    tmp = ROOT/'profiles.new'
-    tmp.write_text(json.dumps(data))
-    tmp.replace(ROOT/'profiles.json')
+def update_profiles(args):
+    with (ROOT / 'profile.lock').open('a') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        cfg = config()
+        entries = cfg['apns']
+        action = args[0]
+        if action in ('select', 'delete') and len(args) == 2:
+            name = args[1]
+            if name not in entries:
+                raise Fail('Profile not found.')
+            if action == 'select':
+                cfg['profile'] = name
+            else:
+                if name == DEFAULT:
+                    raise Fail('The default profile cannot be deleted or renamed.')
+                del entries[name]
+                if cfg['profile'] == name:
+                    cfg['profile'] = DEFAULT
+        elif (action in ('save', 'add') and len(args) == 4) or (action == 'edit' and len(args) == 5):
+            name, apn, poll = args[-3:]
+            original = args[1] if action == 'edit' else name
+            if action == 'edit' and original not in entries:
+                raise Fail('Profile not found.')
+            if action == 'edit' and original == DEFAULT and name != DEFAULT:
+                raise Fail('The default profile cannot be deleted or renamed.')
+            if (not re.fullmatch(r'[^\W_][\w .()-]{0,39}', name) or name != name.strip()
+                    or name.casefold() in ('standard', 'spat')):
+                raise Fail('Use 1–40 characters. Start with a letter or digit. Standard and SPAT are reserved.')
+            if poll not in ('0','15','30','60','120'):
+                raise Fail('Invalid profile or interval.')
+            if any(k.casefold() == name.casefold() and (action == 'add' or k != original) for k in entries):
+                raise Fail('A profile with this name already exists.')
+            if name not in entries and action != 'edit' and len(entries) >= 64:
+                raise Fail('Up to 64 profiles are supported.')
+            if not validate(apn) and not (name == DEFAULT and apn == ''):
+                raise Fail('Invalid APN. Use 1–100 letters, digits, dots, underscores or hyphens. Start with a letter or digit.')
+            if original != name:
+                del entries[original]
+            if name == DEFAULT:
+                cfg['inherited'] = not apn
+            entries[name] = apn
+            cfg.update(profile=name, interval=int(poll))
+        else:
+            raise Fail('Invalid arguments.')
+        if cfg.pop('inherited'):
+            entries[DEFAULT] = ''
+        tmp = ROOT / 'profiles-25.new'
+        tmp.write_text(json.dumps(cfg))
+        tmp.replace(ROOT / 'profiles-25.json')
+        return config()
+
 
 def state():
     ready = ((NET/'device/driver').resolve().name == 'xmm7360'
@@ -313,19 +367,42 @@ def remember(name,apn,servers):
     key=identity(name,apn)
     if not key:
         return False
-    tmp=SESSION.with_suffix('.tmp')
-    tmp.write_text(json.dumps(dict(key=key,dns=servers)))
-    tmp.replace(SESSION)
+    store_session(dict(key=key,dns=servers))
     return True
 
-def cached(name,apn):
-    if not SESSION.exists():
+def store_session(data):
+    tmp = SESSION.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data))
+    tmp.replace(SESSION)
+
+def session_data():
+    try:
+        data = json.loads(SESSION.read_text())
+    except FileNotFoundError:
         return None
-    data=json.loads(SESSION.read_text())
-    key=identity(name,apn)
-    if key and data.get('key')==key:
+    if data['key']['profile'] == 'SPAT':
+        data['key']['profile'] = DEFAULT
+    return data
+
+def cached(name,apn):
+    data = session_data()
+    if data and data['key'] == identity(name,apn):
         return data
     return None
+
+def describe(s, cfg):
+    name = cfg['profile']
+    s.update(version='2.5', profile=name, apn=cfg['apns'][name], interval=cfg['interval'],
+             active_profile=None, active_apn=None)
+    # Configuration can change while a data channel remains open.
+    if s['up'] and s['ip']:
+        data = session_data()
+        if data:
+            key = data['key']
+            if identity(key['profile'], key['apn']) == key:
+                s.update(active_profile=key['profile'], active_apn=key['apn'])
+    return s
+
 
 def adopt(s,name,apn):
     # Explicit, user-confirmed migration of a working 2.2 connection only.
@@ -344,7 +421,7 @@ def adopt(s,name,apn):
         raise Fail('2.2 configured link DNS. Cannot adopt without its DNS server list.')
     if not remember(name,apn,[]):
         raise Fail('Expected one IPv4 address on wwan0.')
-    return dict(version='2.4',profile=name,adopted=True)
+    return dict(version='2.5',profile=name,adopted=True)
 
 def resume(data,was_up):
     from datetime import datetime
@@ -388,13 +465,18 @@ def command(args):
         return config()
     if args==['last']:
         return {'last':last()}
-    if len(args)==4 and args[0]=='save':
-        # The switch task already has a snapshot. Replace only the next profile.
-        with (ROOT/'profile.lock').open('a') as f:
-            fcntl.flock(f,fcntl.LOCK_EX)
-            cfg=config()
-            save(cfg,*args[1:])
-            return cfg
+    if args and args[0] in ('save','add','edit','select','delete'):
+        if args[0] == 'edit' and len(args) == 5 and args[1] != args[2]:
+            # A pure rename should retain a usable channel, including when down.
+            with lock('rename'):
+                old, new, apn = args[1:4]
+                data = session_data()
+                result = update_profiles(args)
+                if data and data['key']['profile'] == old and data['key']['apn'] == apn:
+                    data['key']['profile'] = new
+                    store_session(data)
+                return result
+        return update_profiles(args)
     if len(args)==3 and args[0]=='adopt':
         with lock('adopt'):
             cfg=config()
@@ -406,9 +488,7 @@ def command(args):
         raise Fail('Unknown command.')
     if args==['status'] or (args==['radio'] and running()):
         cfg=config()
-        name=cfg['profile']
-        return dict(state(),version='2.4',profile=name,apn=cfg['apns'][name],interval=cfg['interval'],
-                    busy=running(),last=last())
+        return dict(describe(state(), cfg), busy=running(), last=last())
     with lock(args[0]):
         cfg=config()
         s = state()
@@ -418,7 +498,7 @@ def command(args):
             if s['up']:
                 raise Fail('Run l850ctl off first.')
             SESSION.unlink(missing_ok=True)
-            return dict(version='2.4',forgotten=True)
+            return dict(version='2.5',forgotten=True)
         if args in (['on'],['off'],['resume']):
             if not s['ready']:
                 raise Fail('Missing SPAT, wwan0 or RPC.')
@@ -448,7 +528,7 @@ def command(args):
                     if state()['route']:
                         remember(name,apn,servers)
             s=state()
-        s.update(version='2.4',profile=name,apn=apn,interval=cfg['interval'])
+        describe(s, config())
         if s['ready'] and (args == ['probe'] or (args == ['radio'] and s['up'] and s['ip'])):
             try:
                 proc = call(['/usr/bin/python3','-I','-B','/usr/local/lib/l850-spat51/radio.py'],8)
@@ -464,8 +544,8 @@ def handle(client):
     if uid != int(sys.argv[1]) or not local_session(uid):
         raise Fail('An active local GNOME session is required.')
     client.settimeout(4)
-    line = client.makefile('rb').readline(513)
-    if len(line)>512 or not line.endswith(b'\n'):
+    line = client.makefile('rb').readline(2049)
+    if len(line)>2048 or not line.endswith(b'\n'):
         raise Fail('Invalid request.')
     args = json.loads(line)
     if type(args) is not list or not all(type(a) is str for a in args):

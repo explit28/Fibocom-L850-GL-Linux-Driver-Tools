@@ -1,9 +1,15 @@
 #!/usr/bin/python3 -I
 # SPDX-License-Identifier: GPL-3.0-or-later
 import sys,socket,json,os,re
+sys.stdout.reconfigure(encoding='utf-8')
 locale = os.getenv('LC_ALL') or os.getenv('LC_MESSAGES') or os.getenv('LANG') or 'C'
 german = bool(re.match(r'^de(?:$|[_.@-])', locale, re.I))
 de = {
+    "Profile not found.": "Profil nicht gefunden.",
+    "The default profile cannot be deleted or renamed.": "Das Standardprofil kann nicht gelöscht oder umbenannt werden.",
+    "Use 1–40 characters. Start with a letter or digit. Standard and SPAT are reserved.": "1–40 Zeichen verwenden. Mit Buchstabe oder Ziffer beginnen. Standard und SPAT sind reserviert.",
+    "A profile with this name already exists.": "Ein Profil mit diesem Namen existiert bereits.",
+    "Up to 64 profiles are supported.": "Bis zu 64 Profile sind möglich.",
     "Invalid profile or interval.": "Profil oder Intervall ungültig.",
     "Invalid APN. Use 1–100 letters, digits, dots, underscores or hyphens. Start with a letter or digit.": "Ungültiger APN. Bitte 1 bis 100 Zeichen aus Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich verwenden.",
     "wwan0 disappeared.": "wwan0 ist verschwunden.",
@@ -72,17 +78,22 @@ def translate(message):
     return message
 
 args = sys.argv[1:] or ['status']
-if args[0] in ('save','adopt') and len(args)>1 and args[1]=='Custom':
-    args[1]='Eigen'
 if args[0] in ('-h','--help'):
-    print('l850ctl status | radio | probe | last | on | off | resume | forget | profiles | adopt PROFILE APN | save {SPAT|MEO|o2|Custom} APN {0|15|30|60|120}')
+    print("""l850ctl status | radio | probe | last | on | off | resume | forget | profiles
+l850ctl add NAME APN SECONDS
+l850ctl edit OLD_NAME NEW_NAME APN SECONDS
+l850ctl select NAME
+l850ctl delete NAME
+l850ctl save NAME APN SECONDS
+l850ctl adopt NAME APN
+SECONDS = 0 | 15 | 30 | 60 | 120""")
     sys.exit(0)
 try:
     with socket.socket(socket.AF_UNIX) as s:
         s.settimeout(135)
         s.connect('/run/l850-spat51.sock')
         s.sendall((json.dumps(args)+'\n').encode())
-        data = json.loads(s.makefile('rb').readline(8192))
+        data = json.loads(s.makefile('rb').readline(65536))
 except (OSError,ValueError):
     data = {'error':'LTE service unavailable. Check l850-spat51.socket.'}
 if 'error' in data:

@@ -17,7 +17,7 @@ case "$mode" in --check|--install|--rollback) ;; *) echo 'bash install.sh --chec
 uuid=l850-spat@x380yoga.local
 parent="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions"
 dest="$parent/$uuid"
-backup="${XDG_STATE_HOME:-$HOME/.local/state}/l850-spat51/pre-2.4"
+backup="${XDG_STATE_HOME:-$HOME/.local/state}/l850-spat51/pre-2.5"
 lib=/usr/local/lib/l850-spat51
 bin=/usr/local/bin/l850ctl
 sock=l850-spat51.socket
@@ -41,14 +41,22 @@ verify_units() {
     done
     match "$lib/radio.py" "$(hashfile system/radio.py)"
 }
-oldpy=851db3111b046a4e53f17641188148d3dc86245883a35897f3d1251ea25193eb
-oldcli=67732af68c1e9d56ece6f436505a7ac43cc92de41a71ca0e588d31d4c9d9b2ae
+oldpy=9eae850c93be8e4f3c07183587c1a5391cb98aca46358e1ecf834ebe06702ad2
+oldcli=4231e9ed3f3e010d019c1296f84aa39fd243daa256684fa2384cda7cc841d8c0
+verify_24() {
+    local folder=$1
+    match "$folder/control.js" 366b46b0ce05b7d5215977bcbcca08b32b5a43c0473046408d8433e60094138f
+    match "$folder/extension.js" 5261fea66e0738121fef48f32dd66f41e3385ca08ae2a8800bc2e1f9c087b8ce
+    match "$folder/language.js" 8a706035a6d3669bac72521ffdefa30199f843ec76d47e9b604577c769301449
+    match "$folder/metadata.json" aa12768d103e7096d71f22995c16505d66548a528f1a0fe35db9f56224cea30b
+    match "$folder/prefs.js" c1605fedeb4bcccfa4b74aa341832c15c70a23ef0edb76ceb98ba95196a71a34
+}
 # Use files in root-owned directories for the privileged rollback.
 replace_system() {
-    sudo install -o root -g root -m 644 "$1" "$lib/backend.py.next24"
-    sudo install -o root -g root -m 755 "$2" "$bin.next24"
-    sudo mv -fT "$lib/backend.py.next24" "$lib/backend.py"
-    sudo mv -fT "$bin.next24" "$bin"
+    sudo install -o root -g root -m 644 "$1" "$lib/backend.py.next25"
+    sudo install -o root -g root -m 755 "$2" "$bin.next25"
+    sudo mv -fT "$lib/backend.py.next25" "$lib/backend.py"
+    sudo mv -fT "$bin.next25" "$bin"
 }
 done_msg() {
     say 'Sign out of GNOME, sign in again and enable the extension.' 'Aus GNOME abmelden, wieder anmelden und die Erweiterung aktivieren.'
@@ -58,14 +66,14 @@ if [[ $mode == --rollback ]]; then
     verify_units
     match "$lib/backend.py" "$(hashfile system/backend.py)"
     match "$bin" "$(hashfile system/l850ctl)"
-    match "$lib/backend.py.before-24" "$oldpy"
-    match "$bin.before-24" "$oldcli"
-    [[ -d $backup && ! -L $backup && -d $dest && ! -L $dest ]] || fail 'Missing 2.3 backup.' 'Sicherung von 2.3 fehlt.'
+    match "$lib/backend.py.before-25" "$oldpy"
+    match "$bin.before-25" "$oldcli"
+    [[ -d $backup && ! -L $backup && -d $dest && ! -L $dest ]] || fail 'Missing 2.4 backup.' 'Sicherung von 2.4 fehlt.'
     for f in extension/*; do match "$dest/${f##*/}" "$(hashfile "$f")"; done
-    replace_system "$lib/backend.py.before-24" "$bin.before-24"
-    install -m 644 "$backup"/{extension,control,prefs}.js "$backup/metadata.json" "$dest/"
-    rm -f -- "$dest/language.js"
-    say 'Restored 2.3.' '2.3 wiederhergestellt.'
+    verify_24 "$backup"
+    replace_system "$lib/backend.py.before-25" "$bin.before-25"
+    install -m 644 "$backup"/{extension,control,language,prefs}.js "$backup/metadata.json" "$dest/"
+    say 'Restored 2.4.' '2.4 wiederhergestellt.'
     done_msg
     exit 0
 fi
@@ -90,32 +98,28 @@ if [[ -f $lib/backend.py ]]; then
     if [[ $(hashfile "$lib/backend.py") == "$(hashfile system/backend.py)" ]]; then
         match "$bin" "$(hashfile system/l850ctl)"
         for f in extension/*; do match "$dest/${f##*/}" "$(hashfile "$f")"; done
-        say '2.4 already installed.' '2.4 ist bereits installiert.'
+        say '2.5 already installed.' '2.5 ist bereits installiert.'
         exit 0
     fi
     match "$lib/backend.py" "$oldpy"
     match "$bin" "$oldcli"
-    match "$dest/extension.js" 4a49eb50a0510c5d6721f3fde51f0af578dde26c9c3e14cd611b1f37ad881bbc
-    match "$dest/metadata.json" 83f829a3340df0e7b5b1ce74cc5fb15855474e32db86879aa874c0186ba4c81a
-    match "$dest/control.js" 366b46b0ce05b7d5215977bcbcca08b32b5a43c0473046408d8433e60094138f
-    match "$dest/prefs.js" 49429b804930fbe4ec54c7e84e1c384a463e2fef3d72b538978f7643f9ad91dc
-    [[ ! -e $dest/language.js ]] || fail 'Unexpected language.js.' 'Unerwartete language.js.'
-    say 'Upgrade from 2.3 to 2.4.' 'Update von 2.3 auf 2.4.'
+    verify_24 "$dest"
+    say 'Upgrade from 2.4 to 2.5.' 'Update von 2.4 auf 2.5.'
     [[ $mode == --install ]] || exit 0
     sudo -v
     mkdir -p -- "$(dirname "$backup")"
     if [[ ! -e $backup ]]; then cp -a -- "$dest" "$backup"; fi
-    for f in control.js prefs.js extension.js metadata.json; do match "$backup/$f" "$(hashfile "$dest/$f")"; done
-    if [[ ! -e $lib/backend.py.before-24 ]]; then sudo cp -n -- "$lib/backend.py" "$lib/backend.py.before-24"; fi
-    if [[ ! -e $bin.before-24 ]]; then sudo cp -n -- "$bin" "$bin.before-24"; fi
-    match "$lib/backend.py.before-24" "$oldpy"
-    match "$bin.before-24" "$oldcli"
+    verify_24 "$backup"
+    if [[ ! -e $lib/backend.py.before-25 ]]; then sudo cp -n -- "$lib/backend.py" "$lib/backend.py.before-25"; fi
+    if [[ ! -e $bin.before-25 ]]; then sudo cp -n -- "$bin" "$bin.before-25"; fi
+    match "$lib/backend.py.before-25" "$oldpy"
+    match "$bin.before-25" "$oldcli"
     replace_system system/backend.py system/l850ctl
 else
     for p in "$dest" "$lib" "$bin" "$units/$sock" "$units/$svc" /run/l850-spat51.sock; do
         [[ ! -e $p && ! -L $p ]] || fail "Already exists — $p" "Bereits vorhanden — $p"
     done
-    say 'New installation of 2.4.' 'Neuinstallation von 2.4.'
+    say 'New installation of 2.5.' 'Neuinstallation von 2.5.'
     [[ $mode == --install ]] || exit 0
     sudo -v
     mkdir -p -- "$parent"

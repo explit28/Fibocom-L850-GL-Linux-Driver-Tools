@@ -1,10 +1,14 @@
-# Fibocom L850-GL · GNOME 51 and SPAT 2.4
+# Fibocom L850-GL · GNOME 51 and SPAT 2.5
 
 Control LTE from GNOME Quick Settings or the terminal on Arch Linux. This package works with the [SPAT PCIe driver](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26) for the Intel XMM7360. It supplies a Shell extension and a local helper. It leaves the driver, firmware and NetworkManager profiles alone.
 
-**Choose this package for a clean installation or an upgrade from 2.3.** A working modem needs no firmware flash.
+**Choose this package for a clean installation or an upgrade from 2.4.** A working modem needs no firmware flash.
 
-## GNOME extension preview · 2.4
+## APN profiles in 2.5
+
+Open **LTE · L850 → APN and profiles…**. A new installation includes one profile, **Default**. No carriers are preconfigured. You can override its APN, create profiles for different SIMs, rename them and remove ones you no longer need. [Manage profiles](#manage-profiles) explains each action.
+
+## Previous interface · 2.4
 
 These illustrations use the 2.4 interface code with sample data. The layout is a reconstruction. Open the arrow beside **LTE · L850** to see the signal and serving network or choose **APN and profiles…**.
 
@@ -41,12 +45,12 @@ Look for kernel driver in use **xmm7360**, the RPC device and wwan0. If iosm own
 From the directory containing the ZIP, run the commands below. If you cloned the repository, enter the gnome directory instead and run the two install.sh commands there.
 
 ~~~bash
-unzip L850-Update-2.4.zip
-cd L850-Update-2.4
+unzip L850-Update-2.5.zip
+cd L850-Update-2.5
 bash install.sh --check && bash install.sh --install
 ~~~
 
-The installer detects a clean installation or verifies the stock 2.3 files before upgrading. A 2.3 upgrade preserves the profile store and the existing session record. There is no need to run adopt again. Finish any work before signing out. **Sign out of GNOME and sign in again** to load the updated JavaScript. Enable the extension from a local terminal.
+The installer accepts a clean installation or an unmodified 2.4 installation. For 2.3, [install 2.4 first](packages/README.md#24--language-support-and-direct-installation). An upgrade keeps populated profiles, the refresh interval and the connection record. Empty carrier slots disappear. The former SPAT profile becomes Default. Existing custom names, including the old internal name Eigen, can be changed. Finish any work before signing out. **Sign out of GNOME and sign in again** to load the updated JavaScript. Enable the extension from a local terminal.
 
 ~~~bash
 gnome-extensions enable l850-spat@x380yoga.local
@@ -57,16 +61,26 @@ gnome-extensions prefs l850-spat@x380yoga.local
 
 Quick Settings, preferences, installer messages and l850ctl diagnostics default to English. A German message locale such as de_DE.UTF-8, de_AT.UTF-8 or de_CH.UTF-8 enables German automatically. The first nonempty value of LC_ALL, LC_MESSAGES and LANG wins in each process. Other languages and the C locale use English. The app has no separate language switch. A terminal opened over SSH can have a different locale from GNOME. Sign out and back in after changing your desktop language.
 
-The extension UUID and profile keys stay stable. The custom slot is called Custom in English and Eigen in German. Both spellings work with l850ctl save. JSON keeps the original slot ID Eigen so scripts and stored profiles keep working. GNOME metadata uses revision 24 for release 2.4.
+The extension UUID is unchanged. Release 2.5 uses GNOME metadata revision 25. The CLI uses the key `Default` in every language.
+
+## Manage profiles
+
+Open the arrow beside **LTE · L850** and choose **APN and profiles…**.
+
+- **Default** initially reads the APN from `/etc/xmm7360`. Set an override and save, or clear the field and save to follow the system setting again. This profile always exists. Its name is fixed. The helper leaves the system file untouched.
+- **Add profile** opens a blank form. Enter a name and your carrier’s APN, then choose **Save**. **Cancel** discards the new entry.
+- **Edit or switch** by choosing a profile in the list. Change its name or APN if needed. **Save** selects it. A name change alone keeps a matching session available for reuse.
+- **Delete** removes a custom profile after confirmation. Deleting the selected profile selects Default. A running connection remains open until you disconnect.
+- **Current profile** in Quick Settings shows the saved selection when offline. Online, it shows the profile associated with the verified session record, or **Unknown** if that record cannot be matched. When the saved selection differs, the menu shows it separately. Turn LTE off and on to apply changes. The serving network can differ from the SIM provider when roaming.
+
+Names are unique ignoring case. Use 1–40 characters, starting with a letter or digit. Spaces, dots, underscores, hyphens and parentheses are also allowed after the first character. Default, Standard and SPAT are reserved. You can store up to 64 profiles including Default. An APN starts with a letter or digit and accepts ASCII letters, digits, dots, underscores and hyphens up to 100 characters.
 
 ## Connect
 
-Open the arrow beside LTE · L850, choose **APN and profiles…**, select a slot, enter your carrier's APN and apply. Click the tile to connect. The SPAT slot reads the APN from /etc/xmm7360. MEO, o2 and Custom are independent slots, initially empty. A profile change applies on the next connection. The network shown while roaming can differ from the SIM provider.
-
-The example uses the MEO profile with the APN `internet`. Use the APN supplied by your carrier. Connecting can incur data or roaming charges.
+Use the tile or the commands below. Replace `internet` with the APN supplied by your carrier. Connecting can incur data or roaming charges.
 
 ~~~bash
-l850ctl save MEO internet 30
+l850ctl add "Travel SIM" internet 30
 l850ctl on
 l850ctl status
 l850ctl radio
@@ -74,8 +88,13 @@ l850ctl radio
 
 | Command | Effect |
 | --- | --- |
-| l850ctl profiles | Show the selected profile, saved APNs and signal interval |
-| l850ctl save Custom APN 30 | Save an APN for the next connection. Replace APN with your value. Intervals are 0, 15, 30, 60 or 120 seconds. Zero disables automatic signal polling. |
+| l850ctl profiles | Show the selection, APNs, refresh interval and whether Default follows the system |
+| l850ctl add "Travel SIM" internet 30 | Create and select a new profile |
+| l850ctl edit "Travel SIM" "Work SIM" office.net 30 | Rename, update and select an existing profile |
+| l850ctl select Default | Select a saved profile without modifying its APN |
+| l850ctl delete "Work SIM" | Remove a custom profile immediately, without a CLI prompt |
+| l850ctl save "Work SIM" office.net 30 | Create or update and select a profile. Refresh intervals are 0, 15, 30, 60 or 120 seconds. Zero disables automatic polling. |
+| l850ctl save Default "" 30 | Restore the system APN for Default |
 | l850ctl on | Resume a matching session or start a full connection when the link is down |
 | l850ctl off | Bring wwan0 down. This interrupts LTE traffic. The modem can stay registered. |
 | l850ctl resume | Try only an existing matching session |
@@ -84,7 +103,7 @@ l850ctl radio
 | l850ctl radio | Query signal when the interface is up with an IP address |
 | l850ctl probe | Explicitly request radio data even if the interface is down |
 | l850ctl last | Show the last connection attempt, including full or resume when available |
-| l850ctl adopt MEO internet | Legacy migration of a working 2.2 session with that exact profile and APN. Skip this on a normal 2.4 installation. |
+| l850ctl adopt NAME APN | Legacy migration of a working 2.2 session with that exact profile and APN. Skip this on a normal 2.5 installation. |
 
 ## How reconnection works
 
@@ -116,13 +135,13 @@ If the channel stopped working, switch off, run l850ctl forget and switch on onc
 
 The installer places the extension in the user's GNOME extensions directory. System files reside in /usr/local/lib/l850-spat51, /usr/local/bin/l850ctl and /etc/systemd/system. A private systemd socket accepts commands from one UID. Each request runs in a separate privileged helper that checks for an active local graphical session. Other processes under that account, including SSH sessions while the desktop is active, can issue the same commands.
 
-To revert an upgrade from 2.3, run the following from the extracted 2.4 directory when no LTE operation is running. Sign out and in afterwards. The installer uses the saved 2.3 program files and keeps the APNs.
+To revert an upgrade from 2.4, run the following from the extracted 2.5 directory when no LTE operation is running. Sign out and in afterwards. Version 2.5 reads the previous `profiles.json` until the first profile change, then uses its own `profiles-25.json` under `/var/lib/l850-spat51`. Rolling back restores the 2.4 code and uses the original profiles. Changes saved in 2.5 remain separate and are available again on reinstall.
 
 ~~~bash
 bash install.sh --rollback
 ~~~
 
-A fresh install has no 2.3 backup. To disable the extension and service on a fresh install, first disconnect locally if the link is up. These commands leave the installed files and saved profiles in place.
+A fresh install has no 2.4 backup. To disable the extension and service on a fresh install, first disconnect locally if the link is up. These commands leave the installed files and saved profiles in place.
 
 ~~~bash
 gnome-extensions disable l850-spat@x380yoga.local

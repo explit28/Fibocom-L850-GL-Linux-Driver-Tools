@@ -11,9 +11,13 @@
 
 ## GNOME 51 and LTE on Arch Linux
 
-**[Download L850 2.4](gnome/packages/L850-Update-2.4.zip?raw=1)** · [Install and use](gnome/README.md) · [All packages and upgrade history](gnome/packages/README.md) · [Source code](gnome/) · [Checksums](gnome/packages/SHA256SUMS)
+**[Download L850 2.5](gnome/packages/L850-Update-2.5.zip?raw=1)** · [Install and use](gnome/README.md) · [All packages and upgrade history](gnome/packages/README.md) · [Source code](gnome/) · [Checksums](gnome/packages/SHA256SUMS)
 
 Use the GNOME extension to switch LTE, choose an APN, read the signal and resume a data session. If your modem already works, start here and skip the firmware steps. The extension requires the separate [XMM7360 SPAT PCIe driver and utilities](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26). It provides its own tile in Quick Settings.
+
+### APN profiles in 2.5
+
+Open **LTE · L850 → APN and profiles…**. A new installation starts with **Default**. Choose **Add profile** to save a name and APN, or select an existing profile to edit or delete it. **Current profile** identifies the active session. If you change the selection while connected, reconnect to use it.
 
 ### GNOME extension preview · 2.4
 

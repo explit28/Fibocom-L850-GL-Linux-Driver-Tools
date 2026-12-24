@@ -2,9 +2,9 @@
   "uuid": "l850-spat@x380yoga.local",
   "name": "L850 · SPAT",
   "description": "LTE Quick Settings, APN profiles and signal status for the Fibocom L850-GL with SPAT",
-  "version": 24,
+  "version": 25,
   "shell-version": [
     "51"
   ],
-  "version-name": "2.4"
+  "version-name": "2.5"
 }

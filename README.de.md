@@ -11,9 +11,13 @@
 
 ## GNOME 51 und LTE unter Arch Linux
 
-**[Version 2.4 herunterladen](gnome/packages/L850-Update-2.4.zip?raw=1)** · [Installation und Bedienung auf Englisch](gnome/README.md) · [Alle Pakete und Updates](gnome/packages/README.md) · [Quellcode](gnome/) · [Prüfsummen](gnome/packages/SHA256SUMS)
+**[Version 2.5 herunterladen](gnome/packages/L850-Update-2.5.zip?raw=1)** · [Installation und Bedienung auf Englisch](gnome/README.md) · [Alle Pakete und Updates](gnome/packages/README.md) · [Quellcode](gnome/) · [Prüfsummen](gnome/packages/SHA256SUMS)
 
 Die Erweiterung steuert LTE über die GNOME-Schnelleinstellungen. Sie verwaltet APNs, zeigt die Signalstärke an und kann eine vorhandene Datensitzung wiederverwenden. Voraussetzung ist der separat installierte [SPAT-Treiber für XMM7360](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26). Für ein funktionierendes Modem ist kein Firmware-Update erforderlich.
+
+### APN-Profile in 2.5
+
+Öffne **LTE · L850 → APN und Profile …**. Bei einer Neuinstallation gibt es nur **Standard**. Über **Profil hinzufügen** legst du einen Namen und APN fest. Eigene Profile kannst du bearbeiten oder löschen. **Aktuelles Profil** zeigt bei bestehender Verbindung das verwendete Profil. Wenn du ein anderes auswählst, verbinde LTE erneut.
 
 ### Vorschau der GNOME-Erweiterung 2.4
 

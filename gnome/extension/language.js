@@ -15,28 +15,38 @@ const de = {
     "No IP": "Keine IP",
     "No route": "Keine Route",
     "IP active": "IP aktiv",
-    "Next profile · ": "Nächstes Profil · ",
     "Unknown APN": "APN unbekannt",
     "wwan0 · No default IPv4 route": "wwan0 · IPv4-Standardroute fehlt",
     "Network · ": "Netz · ",
     "Signal unavailable": "Funkstatus nicht verfügbar",
     "Check status": "Status prüfen",
     "Mobile broadband": "Mobilfunk",
-    "Profile for the next connection": "Profil für die nächste Verbindung",
-    "SPAT reads /etc/xmm7360. Other profiles are stored separately. Turn LTE off and back on after switching profiles. The SIM stays the same.": "SPAT liest /etc/xmm7360. Die anderen Profile werden separat gespeichert. Nach einem Wechsel LTE trennen und erneut einschalten. Die SIM wird nicht automatisch gewechselt.",
-    "Profile": "Profil",
     "Manual": "Manuell",
     "15 seconds": "15 Sekunden",
     "30 seconds": "30 Sekunden",
     "60 seconds": "60 Sekunden",
     "120 seconds": "120 Sekunden",
     "Loading profiles…": "Lade Profile …",
-    "Apply": "Übernehmen",
-    "SPAT · read only": "SPAT · nur lesbar",
-    "Check the APN and apply": "APN prüfen und übernehmen",
-    "Enter a valid APN": "Bitte gültigen APN eintragen",
-    " saved for the next connection": " für den nächsten Start gespeichert",
-    "Custom": "Eigen"
+    "APN profiles": "APN-Profile",
+    "Profile name": "Profilname",
+    "Access point name (APN)": "Zugangspunkt (APN)",
+    "Current profile": "Aktuelles Profil",
+    "Selected profile": "Ausgewähltes Profil",
+    "Default": "Standard",
+    "Save to select a profile. Reconnect LTE to apply a different APN.": "Speichern wählt das Profil aus. Verbinde LTE erneut, um einen anderen APN zu nutzen.",
+    "Clear the APN and save to use /etc/xmm7360.": "Leere das APN-Feld und speichere, um /etc/xmm7360 zu verwenden.",
+    "Add profile": "Profil hinzufügen",
+    "Save": "Speichern",
+    "Cancel": "Abbrechen",
+    "Delete": "Löschen",
+    "Delete profile?": "Profil löschen?",
+    "Remove the saved APN for “%s”?": "Gespeicherten APN für „%s“ entfernen?",
+    "Enter the APN supplied by your carrier.": "Bitte den APN deines Anbieters eintragen.",
+    "Profile deleted.": "Profil gelöscht.",
+    "Profile saved.": "Profil gespeichert.",
+    "Enter a profile name.": "Bitte einen Profilnamen eingeben.",
+    "Unknown": "Unbekannt",
+    "After reconnecting": "Nach Neuverbindung"
 };
 
 export function t(message) {
@@ -44,5 +54,5 @@ export function t(message) {
 }
 
 export function profileLabel(name) {
-    return name === 'Eigen' ? t('Custom') : name;
+    return name === 'Default' ? t('Default') : name;
 }

@@ -30,6 +30,10 @@ export default class L850 extends Extension {
             return row.label;
         };
         this._profile = info();
+        const pending = new PopupMenuItem('', {reactive:false, can_focus:false});
+        this._selection = pending;
+        pending.visible = false;
+        menu.addMenuItem(pending);
         this._signal = info();
         this._network = info();
         this._link = info();
@@ -90,7 +94,12 @@ export default class L850 extends Extension {
             const signal = Number.isInteger(r.rsrp_dbm) ? r.rsrp_dbm + ' dBm' : '';
             tile.subtitle = s.up && s.ip && s.route ?
                 (signal || t('IP active')) : state;
-            this._profile.text = t('Next profile · ') + profileLabel(s.profile) + ' · ' + (s.apn || t('Unknown APN'));
+            const describe = (name, apn) => profileLabel(name) + ' · ' + (apn || t('Unknown APN'));
+            const selected = describe(s.profile, s.apn);
+            const current = s.active_profile ? describe(s.active_profile, s.active_apn) : t('Unknown');
+            this._profile.text = t('Current profile') + ' · ' + (s.up ? current : selected);
+            this._selection.visible = !!s.up && (s.active_profile !== s.profile || s.active_apn !== s.apn);
+            this._selection.label.text = (s.active_profile ? t('After reconnecting') : t('Selected profile')) + ' · ' + selected;
             this._link.text = s.up && s.ip && !s.route ? t('wwan0 · No default IPv4 route') : 'wwan0 · ' + state;
             this._network.text = t('Network · ') + (r.operator || '—') + (r.rat ? ' · ' + r.rat : '');
             this._signal.text = r.radio_error ? t('Signal unavailable') :
@@ -117,7 +126,7 @@ export default class L850 extends Extension {
         this._timer = 0;
         this._tile?.destroy();
         this._panel?.destroy();
-        this._panel = this._tile = this._profile = this._link = this._network = this._signal = null;
+        this._panel = this._tile = this._selection = this._profile = this._link = this._network = this._signal = null;
         this._ready = false;
     }
 }
