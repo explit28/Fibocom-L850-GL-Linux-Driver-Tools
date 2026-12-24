@@ -11,9 +11,11 @@
 
 ## GNOME 51 and LTE on Arch Linux
 
-**[Download L850 2.5](gnome/packages/L850-Update-2.5.zip?raw=1)** · [Install and use](gnome/README.md) · [All packages and upgrade history](gnome/packages/README.md) · [Source code](gnome/) · [Checksums](gnome/packages/SHA256SUMS)
+**[Download L850 2.5](gnome/packages/L850-Update-2.5.zip?raw=1)** · [Install and use](gnome/README.md) · [Package contents and verification](gnome/packages/README.md) · [Source code](gnome/) · [Checksums](gnome/packages/SHA256SUMS)
 
-Use the GNOME extension to switch LTE, choose an APN, read the signal and resume a data session. If your modem already works, start here and skip the firmware steps. The extension requires the separate [XMM7360 SPAT PCIe driver and utilities](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26). It provides its own tile in Quick Settings.
+**One ZIP installs the GNOME Shell 51 extension, its preferences, `l850ctl` and the local systemd service.** GNOME Shell 51 support is built in. No separate patch is required. Install the [XMM7360 SPAT PCIe driver and utilities](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26) first. A working modem needs no firmware update.
+
+Use the LTE tile in Quick Settings to switch LTE, choose an APN, check the signal or resume a data session.
 
 ### APN profiles in 2.5
 

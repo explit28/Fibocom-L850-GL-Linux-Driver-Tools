@@ -2,7 +2,7 @@
 
 Control LTE from GNOME Quick Settings or the terminal on Arch Linux. This package works with the [SPAT PCIe driver](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26) for the Intel XMM7360. It supplies a Shell extension and a local helper. It leaves the driver, firmware and NetworkManager profiles alone.
 
-**Choose this package for a clean installation or an upgrade from 2.4.** A working modem needs no firmware flash.
+**One installer sets up the GNOME Shell 51 extension, APN preferences, `l850ctl` and the systemd socket and service.** GNOME Shell 51 support is part of the extension. You do not need a separate patch. The installer checks for the SPAT driver and utilities. Install those dependencies separately.
 
 ## APN profiles in 2.5
 
@@ -54,7 +54,7 @@ Look for kernel driver in use **xmm7360**, the RPC device and wwan0. If iosm own
 
 ## Install or update
 
-From the directory containing the ZIP, run the commands below. If you cloned the repository, enter the gnome directory instead and run the two install.sh commands there.
+As your regular GNOME user, run these commands from the directory containing the ZIP. If you cloned the repository, enter the gnome directory instead and run the two install.sh commands there.
 
 ~~~bash
 unzip L850-Update-2.5.zip
@@ -62,7 +62,9 @@ cd L850-Update-2.5
 bash install.sh --check && bash install.sh --install
 ~~~
 
-The installer accepts a clean installation or an unmodified 2.4 installation. For 2.3, [install 2.4 first](packages/README.md#24--language-support-and-direct-installation). An upgrade keeps populated profiles, the refresh interval and the connection record. Empty carrier slots disappear. The former SPAT profile becomes Default. Existing custom names, including the old internal name Eigen, can be changed. Finish any work before signing out. **Sign out of GNOME and sign in again** to load the updated JavaScript. Enable the extension from a local terminal.
+The installer checks existing files before an upgrade and stops if they do not match a supported installation. If the check fails, keep your files and review the reported mismatch. A supported upgrade preserves configured profiles, the refresh interval and the connection record.
+
+Save your work before signing out. **Sign out of GNOME and sign in again** to load the updated JavaScript. Enable the extension from a local terminal.
 
 ~~~bash
 gnome-extensions enable l850-spat@x380yoga.local
@@ -115,7 +117,6 @@ l850ctl radio
 | l850ctl radio | Query signal when the interface is up with an IP address |
 | l850ctl probe | Explicitly request radio data even if the interface is down |
 | l850ctl last | Show the last connection attempt, including full or resume when available |
-| l850ctl adopt NAME APN | Legacy migration of a working 2.2 session with that exact profile and APN. Skip this on a normal 2.5 installation. |
 
 ## How reconnection works
 
@@ -147,13 +148,13 @@ If the channel stopped working, switch off, run l850ctl forget and switch on onc
 
 The installer places the extension in the user's GNOME extensions directory. System files reside in /usr/local/lib/l850-spat51, /usr/local/bin/l850ctl and /etc/systemd/system. A private systemd socket accepts commands from one UID. Each request runs in a separate privileged helper that checks for an active local graphical session. Other processes under that account, including SSH sessions while the desktop is active, can issue the same commands.
 
-To revert an upgrade from 2.4, run the following from the extracted 2.5 directory when no LTE operation is running. Sign out and in afterwards. Version 2.5 reads the previous `profiles.json` until the first profile change, then uses its own `profiles-25.json` under `/var/lib/l850-spat51`. Rolling back restores the 2.4 code and uses the original profiles. Changes saved in 2.5 remain separate and are available again on reinstall.
+To restore the local backup created during an upgrade, run the following from the extracted 2.5 directory when no LTE operation is running. Sign out and in afterwards. Version 2.5 reads the previous `profiles.json` until the first profile change, then uses its own `profiles-25.json` under `/var/lib/l850-spat51`. Rolling back restores the original code and profiles. Changes saved in 2.5 remain separate and are available again on reinstall.
 
 ~~~bash
 bash install.sh --rollback
 ~~~
 
-A fresh install has no 2.4 backup. To disable the extension and service on a fresh install, first disconnect locally if the link is up. These commands leave the installed files and saved profiles in place.
+A fresh install has no rollback backup. To disable the extension and service on a fresh install, first disconnect locally if the link is up. These commands leave the installed files and saved profiles in place.
 
 ~~~bash
 gnome-extensions disable l850-spat@x380yoga.local

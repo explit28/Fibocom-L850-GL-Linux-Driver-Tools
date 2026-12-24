@@ -96,6 +96,6 @@ Related prior work: [xmm7360-usb-modeswitch](https://github.com/xmm7360/xmm7360-
 - **Driver detection.** Verify that the PCI class and subsystem are populated before diagnosing the desktop extension. The GNOME helper expects the `xmm7360` driver, `wwan0` and `/dev/xmm0/rpc`.
 - **Roaming.** The displayed operator identifies the serving network. The SIM provider may differ.
 - **Data channel.** When NetworkManager has no device path for `wwan0`, the SPAT D-Bus handoff can fail with a `devpath` error. The helper skips this handoff, checks the modem’s setup response and adds a missing IPv4 default route with metric 1000.
-- **Reconnection.** The modem can retain a data session while the interface is down. Version 2.3 introduced guarded reuse to avoid opening a second channel. If the network session expires, the interface can still have an address and route. Check traffic through `wwan0` and DNS separately.
+- **Reconnection.** The modem can retain a data session while the interface is down. The helper checks whether the existing session can be reused before opening a second channel. If the network session expires, the interface can still have an address and route. Check traffic through `wwan0` and DNS separately.
 
-See the [GNOME guide](gnome/README.md) and [package history](gnome/packages/README.md) for permissions, commands and limitations.
+See the [GNOME guide](gnome/README.md) and [package contents](gnome/packages/README.md) for permissions, commands and limitations.
