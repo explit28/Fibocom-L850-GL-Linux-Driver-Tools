@@ -1,5 +1,12 @@
 # Fibocom L850-GL — Linux USB recovery and firmware update
 
+<p align="center">
+  <img src="images/l850-gl-front.jpg" alt="Fibocom L850-GL front" width="300">
+  <img src="images/l850-gl-rear.jpg" alt="Fibocom L850-GL rear" width="300">
+</p>
+
+*Front (left) and rear (right) — manufacturer sample, © Fibocom Wireless Inc. [Source: L850-GL datasheet, p. 1](https://www.fibocom.com/uploadfiles/2020/09/20200921203633746.pdf).*
+
 [Deutsche Anleitung](README.de.md) · [Technical notes](TECHNICAL.md)
 
 A documented, hardware-tested recovery for a Fibocom L850-GL (Intel XMM7360) that enumerates on PCIe but exposes no usable modem interfaces. The recovery uses the modem's **native USB bootloader** rather than Windows' PCIe USB device emulation.

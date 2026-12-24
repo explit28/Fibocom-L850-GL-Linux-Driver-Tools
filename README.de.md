@@ -1,5 +1,12 @@
 # Fibocom L850-GL — USB-Recovery und Firmware-Update unter Linux
 
+<p align="center">
+  <img src="images/l850-gl-front.jpg" alt="Fibocom L850-GL Vorderseite" width="300">
+  <img src="images/l850-gl-rear.jpg" alt="Fibocom L850-GL Rückseite" width="300">
+</p>
+
+*Vorderseite (links) und Rückseite (rechts) — Herstellermuster, © Fibocom Wireless Inc. [Quelle: L850-GL-Datenblatt, S. 1](https://www.fibocom.com/uploadfiles/2020/09/20200921203633746.pdf).*
+
 [English README](README.md) · [Technische Dokumentation](TECHNICAL.md)
 
 Am 24.12.2026 auf einem ThinkPad X380 Yoga (8 GB, i7-8550U, originales Lenovo-BIOS, Ubuntu mit Kernel 6.8.0-149-generic) erfolgreich getestet. Das Modem war über PCIe sichtbar, stellte aber keine WWAN-Schnittstellen zur Verfügung. Die Wiederherstellung über den nativen USB-Bootloader und das anschließende Update funktionierten. Nach vollständiger Stromunterbrechung meldete ModemManager Firmware **18500.5001.07.05.27.30**. LTE-Datenverbindung und die separate coreboot-Maschine wurden noch nicht abschließend getestet.
