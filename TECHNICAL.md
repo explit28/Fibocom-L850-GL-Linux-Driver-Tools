@@ -90,4 +90,17 @@ Related prior work: [xmm7360-usb-modeswitch](https://github.com/xmm7360/xmm7360-
 - This is a device-specific recovery recipe, not a general L850 flashing service.
 - The 20.86 wrapper's misleading warning after an ACPI 0x0 return was harmless on the tested device and is corrected in the 27.30 wrapper by stripping trailing NUL characters.
 - The older firmware should not be assumed to be safe on other module versions or to bypass any firmware anti-rollback mechanism.
-- The successful recovery, version update and ModemManager detection were verified. LTE connectivity, carrier configuration and the separate X380 Yoga coreboot build remain to be tested.
+- The successful recovery, version update and ModemManager detection were verified. The firmware procedure was performed on the original-BIOS machine. The separate coreboot system was used for LTE operation.
+
+
+## LTE operation on the 16 GB X380 Yoga
+
+On 24 December 2026 the recovered card was used on a second X380 Yoga with coreboot, Arch Linux, kernel 7.3.9-arch1-1 and GNOME Shell 51.2. The PCI endpoint here was 05:00.0. The installed SPAT packages used revision 27c1b26. The original Ubuntu flash procedure and its PCI addresses belong to the first machine.
+
+- With IOSM, the modem sometimes appeared with a missing class or subsystem at boot. On other boots the Intel plugin detected AT and XMMRPC ports. These observations do not identify a single underlying cause.
+- With SPAT, a German serving network was visible while the MEO SIM was roaming. The APN used in the successful session was internet. The serving network alone cannot identify the inserted SIM.
+- The SPAT D-Bus path raised a NameError for devpath when NetworkManager had no corresponding wwan0 device. A manually added IPv4 route worked after a confirmed data-channel response. Other attempts had an address and route but no working data traffic.
+- Version 2.2 reported successful setup in 6.2 seconds. Five out of five IPv4 pings bound to wwan0 returned. After the interface was lowered and raised with a metric-1000 default route, all five pings again returned on the same address. This motivated the guarded session reuse in 2.3.
+- The owner confirmed version 2.3 working. Version 2.4 changes installation and localization. It still uses the SPAT data-channel logic. A resumed link can survive a local toggle while a network session may expire independently. DNS with Wi-Fi disconnected was not established by the numeric-IP test.
+
+See the [GNOME guide](gnome/README.md) and [package history](gnome/packages/README.md) for permissions, commands and limitations.

@@ -1,0 +1,96 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+import sys,socket,json,os,re
+locale = os.getenv('LC_ALL') or os.getenv('LC_MESSAGES') or os.getenv('LANG') or 'C'
+german = bool(re.match(r'^de(?:$|[_.@-])', locale, re.I))
+de = {
+    "Invalid profile or interval.": "Profil oder Intervall ungültig.",
+    "Invalid APN. Use 1–100 letters, digits, dots, underscores or hyphens. Start with a letter or digit.": "Ungültiger APN. Bitte 1 bis 100 Zeichen aus Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich verwenden.",
+    "wwan0 disappeared.": "wwan0 ist verschwunden.",
+    "Modem busy. Check l850ctl status.": "Modem beschäftigt. Bitte l850ctl status prüfen.",
+    "SPAT started": "SPAT gestartet",
+    "Initializing modem": "Modeminitialisierung",
+    "Accessing SIM": "SIM-Zugriff",
+    "Configuring APN": "APN-Konfiguration",
+    "Network registration": "Netzanmeldung",
+    "Waiting for network registration": "Warten auf Netzanmeldung",
+    "Network registration failed": "Netzanmeldung fehlgeschlagen",
+    "Waiting for IP address": "Warten auf IP-Adresse",
+    "Modem reported an IP address": "IP-Adresse vom Modem gemeldet",
+    "Data session": "Datensitzung",
+    "Data channel": "Datenkanal",
+    "Setting up data channel": "Einrichtung des Datenkanals",
+    "Check APN.": "APN prüfen.",
+    "Cannot read LTE routes.": "LTE-Routen nicht lesbar.",
+    "Cannot add LTE route. Check ip -4 route.": "LTE-Route konnte nicht angelegt werden. ip -4 route prüfen.",
+    "Disconnect failed.": "Trennen fehlgeschlagen.",
+    "Start": "Start",
+    "Timed out. Last step: ": "Zeitlimit erreicht. Letzter Hinweis: ",
+    "Data channel unconfirmed": "Datenkanal unbestätigt",
+    "No IPv4 address on wwan0.": "Keine IPv4-Adresse auf wwan0.",
+    "Missing IPv4 route.": "IPv4-Route fehlt.",
+    "Data channel established": "Datenkanal eingerichtet",
+    "IPv4 configuration": "IPv4-Konfiguration",
+    "No previous connection found.": "Kein vorheriger Verbindungsaufbau gefunden.",
+    "No matching active 2.2 session from this boot.": "Keine aktive, passende 2.2-Sitzung aus diesem Systemstart.",
+    "2.2 configured link DNS. Cannot adopt without its DNS server list.": "2.2 hat eigene DNS-Server gesetzt. Übernahme ohne Serverliste nicht möglich.",
+    "Expected one IPv4 address on wwan0.": "Keine eindeutige IPv4-Adresse auf wwan0.",
+    "Activating LTE link": "LTE-Link aktivieren",
+    "Could not activate wwan0.": "wwan0 konnte nicht aktiviert werden.",
+    "IPv4 unavailable after activation.": "IPv4 nach Aktivierung nicht verfügbar.",
+    "Address or device changed.": "Adresse oder Gerät hat sich geändert.",
+    "Missing LTE route.": "LTE-Route fehlt.",
+    "LTE link resumed": "LTE-Link reaktiviert",
+    "Check LTE link.": "LTE-Link prüfen.",
+    "Profile or APN mismatch.": "Profil und APN stimmen nicht überein.",
+    "Unknown command.": "Unbekannter Befehl.",
+    "Run l850ctl off first.": "Zuerst l850ctl off ausführen.",
+    "Missing SPAT, wwan0 or RPC.": "SPAT, wwan0 oder RPC fehlt.",
+    "No matching session. No new connection started.": "Keine passende Sitzung. Kein neuer Verbindungsaufbau gestartet.",
+    "Check the active connection. Disconnect before switching profiles.": "Aktive Verbindung prüfen. Vor Profilwechsel trennen.",
+    "An active local GNOME session is required.": "Aktive lokale GNOME-Sitzung erforderlich.",
+    "Invalid request.": "Ungültige Anfrage.",
+    "Invalid arguments.": "Ungültige Argumente.",
+    "Timed out. Check status.": "Zeitlimit erreicht. Zustand prüfen.",
+    "Check status (": "Status prüfen (",
+    "LTE service unavailable. Check l850-spat51.socket.": "LTE-Dienst nicht erreichbar. l850-spat51.socket prüfen."
+}
+en = {v:k for k,v in de.items()}
+
+def translate(message):
+    # Old last.json files may still contain German phrases.
+    if not isinstance(message, str):
+        return message
+    table = de if german else en
+    if message in table:
+        return table[message]
+    for prefix in ('Timed out. Last step: ', 'Zeitlimit erreicht. Letzter Hinweis: ',
+                   'Check status (', 'Status prüfen (', 'SPAT: '):
+        if message.startswith(prefix):
+            parts = message[len(prefix):].split(' / ')
+            return table.get(prefix,prefix) + ' / '.join(table.get(x,x) for x in parts)
+    return message
+
+args = sys.argv[1:] or ['status']
+if args[0] in ('save','adopt') and len(args)>1 and args[1]=='Custom':
+    args[1]='Eigen'
+if args[0] in ('-h','--help'):
+    print('l850ctl status | radio | probe | last | on | off | resume | forget | profiles | adopt PROFILE APN | save {SPAT|MEO|o2|Custom} APN {0|15|30|60|120}')
+    sys.exit(0)
+try:
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(135)
+        s.connect('/run/l850-spat51.sock')
+        s.sendall((json.dumps(args)+'\n').encode())
+        data = json.loads(s.makefile('rb').readline(8192))
+except (OSError,ValueError):
+    data = {'error':'LTE service unavailable. Check l850-spat51.socket.'}
+if 'error' in data:
+    data['error']=translate(data['error'])
+report=data.get('last')
+if isinstance(report,dict):
+    for key in ('phase','problem'):
+        if key in report:
+            report[key]=translate(report[key])
+print(json.dumps(data,ensure_ascii=False,indent=2))
+sys.exit(int('error' in data))

@@ -1,0 +1,21 @@
+[Unit]
+Description=Handle a single local SPAT request
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/l850-spat51/backend.py @UID@
+StandardInput=socket
+StandardOutput=null
+StandardError=journal
+RuntimeMaxSec=135
+TimeoutStopSec=5
+StateDirectory=l850-spat51
+StateDirectoryMode=0700
+UMask=0077
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true
+ReadWritePaths=-/etc/resolv.conf

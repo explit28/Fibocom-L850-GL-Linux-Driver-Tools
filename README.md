@@ -1,4 +1,4 @@
-# Fibocom L850-GL — Linux USB recovery and firmware update
+# Fibocom L850-GL Linux Driver & Tools
 
 <p align="center">
   <img src="images/l850-gl-front.jpg" alt="Fibocom L850-GL front" width="300">
@@ -9,13 +9,23 @@
 
 [Deutsche Anleitung](README.de.md) · [Technical notes](TECHNICAL.md)
 
+## GNOME 51 and LTE on Arch Linux
+
+**[Download L850 2.4](gnome/packages/L850-Update-2.4.zip?raw=1)** · [Install and use](gnome/README.md) · [All packages and upgrade history](gnome/packages/README.md) · [Source code](gnome/) · [Checksums](gnome/packages/SHA256SUMS)
+
+Use the GNOME extension to switch LTE, choose an APN, read the signal and resume a data session. If your modem already works, start here and skip the firmware steps. The extension requires the separate [XMM7360 SPAT PCIe driver and utilities](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26). It provides its own tile in Quick Settings.
+
+The 16 GB ThinkPad X380 Yoga running coreboot, Arch Linux and GNOME 51.2 carried LTE traffic on a roaming MEO SIM. Version 2.3 was confirmed working. Version 2.4 keeps that connection logic and adds a full installer and English and German messages. It defaults to English unless the active message locale is German.
+
+## USB recovery and firmware update
+
 A documented, hardware-tested recovery for a Fibocom L850-GL (Intel XMM7360) that enumerates on PCIe but exposes no usable modem interfaces. The recovery uses the modem's **native USB bootloader** rather than Windows' PCIe USB device emulation.
 
 **Tested on 24 December 2026:** ThinkPad X380 Yoga (8 GB / i7-8550U), original Lenovo BIOS, Ubuntu, kernel 6.8.0-149-generic; PCI ID 8086:7360, subsystem 8086:0020 (Lenovo 5003 firmware). The PCIe endpoint was 0000:3f:00.0, root port 0000:00:1d.3, ACPI device `\_SB_.PCI0.RP12.PXSX`.
 
-Both recovery to 20.86 and upgrade to 27.30 completed successfully. After a full power interruption, the modem was detected through Linux IOSM and ModemManager, reporting firmware revision **18500.5001.07.05.27.30**. LTE data registration/connectivity and the separate coreboot machine were not yet verified.
+Both recovery to 20.86 and upgrade to 27.30 completed successfully. After a full power interruption, the modem was detected through Linux IOSM and ModemManager, reporting firmware revision **18500.5001.07.05.27.30**. The separate 16 GB X380 Yoga subsequently passed LTE data tests with SPAT under Arch Linux. The firmware procedure below was performed on the 8 GB machine with the original BIOS.
 
-## Downloads
+## Firmware downloads
 
 | Package | Purpose | Result on test device |
 | --- | --- | --- |

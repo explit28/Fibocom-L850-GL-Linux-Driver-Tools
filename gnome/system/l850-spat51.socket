@@ -1,0 +1,11 @@
+[Unit]
+Description=Local LTE control for one desktop account
+[Socket]
+ListenStream=/run/l850-spat51.sock
+SocketUser=@UID@
+SocketMode=0600
+Accept=yes
+MaxConnections=5
+RemoveOnStop=yes
+[Install]
+WantedBy=sockets.target

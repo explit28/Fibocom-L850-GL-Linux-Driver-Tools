@@ -1,4 +1,4 @@
-# Fibocom L850-GL — USB-Recovery und Firmware-Update unter Linux
+# Fibocom L850-GL Linux Driver & Tools
 
 <p align="center">
   <img src="images/l850-gl-front.jpg" alt="Fibocom L850-GL Vorderseite" width="300">
@@ -9,9 +9,19 @@
 
 [English README](README.md) · [Technische Dokumentation](TECHNICAL.md)
 
-Am 24.12.2026 auf einem ThinkPad X380 Yoga (8 GB, i7-8550U, originales Lenovo-BIOS, Ubuntu mit Kernel 6.8.0-149-generic) erfolgreich getestet. Das Modem war über PCIe sichtbar, stellte aber keine WWAN-Schnittstellen zur Verfügung. Die Wiederherstellung über den nativen USB-Bootloader und das anschließende Update funktionierten. Nach vollständiger Stromunterbrechung meldete ModemManager Firmware **18500.5001.07.05.27.30**. LTE-Datenverbindung und die separate coreboot-Maschine wurden noch nicht abschließend getestet.
+## GNOME 51 und LTE unter Arch Linux
 
-## Downloads
+**[Version 2.4 herunterladen](gnome/packages/L850-Update-2.4.zip?raw=1)** · [Installation und Bedienung auf Englisch](gnome/README.md) · [Alle Pakete und Updates](gnome/packages/README.md) · [Quellcode](gnome/) · [Prüfsummen](gnome/packages/SHA256SUMS)
+
+Die Erweiterung steuert LTE über die GNOME-Schnelleinstellungen. Sie verwaltet APNs, zeigt die Signalstärke an und kann eine vorhandene Datensitzung wiederverwenden. Voraussetzung ist der separat installierte [SPAT-Treiber für XMM7360](https://github.com/SimPilotAdamT/xmm7360-pci-spat/tree/27c1b26). Für ein funktionierendes Modem ist kein Firmware-Update erforderlich.
+
+Version 2.3 funktionierte auf dem X380 Yoga mit 16 GB RAM, coreboot und GNOME 51.2. Version 2.4 unterstützt eine Neuinstallation und das direkte Update von 2.3. Bei deutscher Systemsprache erscheint die Oberfläche automatisch auf Deutsch. Sonst verwendet sie Englisch.
+
+## USB-Recovery und Firmware-Update
+
+Am 24.12.2026 auf einem ThinkPad X380 Yoga (8 GB, i7-8550U, originales Lenovo-BIOS, Ubuntu mit Kernel 6.8.0-149-generic) erfolgreich getestet. Das Modem war über PCIe sichtbar, stellte aber keine WWAN-Schnittstellen zur Verfügung. Die Wiederherstellung über den nativen USB-Bootloader und das anschließende Update funktionierten. Nach vollständiger Stromunterbrechung meldete ModemManager Firmware **18500.5001.07.05.27.30**. Auf dem zweiten X380 Yoga mit 16 GB RAM und coreboot funktionierte die LTE-Datenverbindung anschließend unter Arch Linux mit SPAT.
+
+## Firmware-Downloads
 
 - [L850-USB-Recovery-5003.zip](L850-USB-Recovery-5003.zip) — Firmware 20.86 / 5003.05, Wiederherstellung.
 - [L850-USB-Update-27.30-5003.zip](L850-USB-Update-27.30-5003.zip) — Firmware 27.30 / 5003.11, erfolgreich aktualisiert.
