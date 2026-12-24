@@ -19,14 +19,26 @@ Die Erweiterung steuert LTE über die GNOME-Schnelleinstellungen. Sie verwaltet 
 
 Öffne **LTE · L850 → APN und Profile …**. Bei einer Neuinstallation gibt es nur **Standard**. Über **Profil hinzufügen** legst du einen Namen und APN fest. Eigene Profile kannst du bearbeiten oder löschen. **Aktuelles Profil** zeigt bei bestehender Verbindung das verwendete Profil. Wenn du ein anderes auswählst, verbinde LTE erneut.
 
-### Vorschau der GNOME-Erweiterung 2.4
+### Vorschau der GNOME-Erweiterung 2.5
 
-Die Abbildungen zeigen das Menü und die APN-Einstellungen mit Beispieldaten. Beschriftungen und Werte stammen aus dem 2.4-Code. Das Layout ist nachgebildet.
+Die Vorschau bildet die Oberfläche von Version 2.5 anhand des Codes mit Beispieldaten nach.
 
 <p align="center">
-  <img src="images/gnome/quick-settings-de.png" width="41%" alt="LTE-Menü mit Profil MEO, Signalstärke und besuchtem Netz Telekom.de">
-  <img src="images/gnome/preferences-de.png" width="51%" alt="APN-Einstellungen mit dem Profil MEO, dem APN internet und einem Abfrageintervall von 30 Sekunden">
+  <img src="images/gnome/quick-settings-de.png" width="41%" alt="LTE-Menü mit Standard als aktuellem Profil">
+  <img src="images/gnome/preferences-de.png" width="51%" alt="Standardprofil mit den Schaltflächen Profil hinzufügen und Speichern">
 </p>
+
+<details>
+<summary>Eigene APN-Profile anlegen, bearbeiten und löschen</summary>
+
+Wähle **Profil hinzufügen**, gib einen Namen und den APN deines Anbieters ein und klicke auf **Speichern**. Danach kannst du das Profil bearbeiten oder löschen. Das Profil **Standard** bleibt immer erhalten.
+
+<p align="center">
+  <img src="images/gnome/add-profile-de.png" width="47%" alt="Neues Profil Reise-SIM mit einem Beispiel-APN">
+  <img src="images/gnome/edit-profile-de.png" width="47%" alt="Gespeichertes Profil Reise-SIM mit den Optionen Löschen und Speichern">
+</p>
+
+</details>
 
 <details>
 <summary>Original-Screenshot aus Michael Rucks Projekt</summary>
@@ -35,7 +47,7 @@ Die Abbildungen zeigen das Menü und die APN-Einstellungen mit Beispieldaten. Be
   <img src="images/gnome/upstream-toggle.png" width="342" alt="Oranger Mobile-Data-Schalter der ursprünglichen GNOME-Erweiterung">
 </p>
 
-Der ursprüngliche Schalter zeigt Netz und Signal direkt in der Kachel. In Version 2.4 öffnet der Pfeil neben „LTE · L850“ weitere Details und die Profilverwaltung.
+Der ursprüngliche Schalter zeigt Netz und Signal direkt in der Kachel. In Version 2.5 öffnet der Pfeil neben „LTE · L850“ weitere Details und die Profilverwaltung.
 
 Unveränderter [Screenshot von Michael Ruck](https://github.com/michaelruck/fibocom-l850-gnome-lte/blob/92399c946a95043f1099edae2fdb6d6d5e16a0fd/docs/screenshot-toggle.png) aus *fibocom-l850-gnome-lte* · [GPL-3.0-or-later](gnome/LICENSE).
 

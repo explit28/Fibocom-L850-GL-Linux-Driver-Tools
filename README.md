@@ -19,14 +19,26 @@ Use the GNOME extension to switch LTE, choose an APN, read the signal and resume
 
 Open **LTE · L850 → APN and profiles…**. A new installation starts with **Default**. Choose **Add profile** to save a name and APN, or select an existing profile to edit or delete it. **Current profile** identifies the active session. If you change the selection while connected, reconnect to use it.
 
-### GNOME extension preview · 2.4
+### GNOME extension preview · 2.5
 
-These illustrations use the 2.4 interface code with sample data. The layout is a reconstruction. Open the arrow beside **LTE · L850** to see the signal and serving network or choose **APN and profiles…**.
+These previews reconstruct the layout from the 2.5 interface code using sample data.
 
 <p align="center">
-  <img src="images/gnome/quick-settings-en.png" width="41%" alt="LTE menu showing the MEO profile, signal strength and Telekom.de as the serving network">
-  <img src="images/gnome/preferences-en.png" width="51%" alt="Profile preferences showing the MEO slot, internet APN and a 30-second signal refresh interval">
+  <img src="images/gnome/quick-settings-en.png" width="41%" alt="LTE Quick Settings showing Default as the current profile">
+  <img src="images/gnome/preferences-en.png" width="51%" alt="Default APN settings with Add profile and Save">
 </p>
+
+<details>
+<summary>Add, edit and delete APN profiles</summary>
+
+Choose **Add profile**, enter a name and your carrier’s APN, then select **Save**. You can now edit or delete the profile. **Default** is always available and cannot be deleted.
+
+<p align="center">
+  <img src="images/gnome/add-profile-en.png" width="47%" alt="Creating a Travel SIM profile with a sample APN">
+  <img src="images/gnome/edit-profile-en.png" width="47%" alt="Editing the saved Travel SIM profile with Delete and Save controls">
+</p>
+
+</details>
 
 <details>
 <summary>Original screenshot from Michael Ruck’s project</summary>
@@ -35,7 +47,7 @@ These illustrations use the 2.4 interface code with sample data. The layout is a
   <img src="images/gnome/upstream-toggle.png" width="342" alt="Orange Mobile Data toggle from the original GNOME extension">
 </p>
 
-The original extension puts the operator and signal on the tile. Version 2.4 moves the details into the menu and adds a profile picker.
+The original extension puts the operator and signal on the tile. In 2.5, the arrow on the LTE tile opens the signal details and gives you access to the profile settings.
 
 Unmodified [screenshot by Michael Ruck](https://github.com/michaelruck/fibocom-l850-gnome-lte/blob/92399c946a95043f1099edae2fdb6d6d5e16a0fd/docs/screenshot-toggle.png) from *fibocom-l850-gnome-lte* · [GPL-3.0-or-later](gnome/LICENSE).
 
