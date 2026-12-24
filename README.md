@@ -17,6 +17,28 @@ Use the GNOME extension to switch LTE, choose an APN, read the signal and resume
 
 The 16 GB ThinkPad X380 Yoga running coreboot, Arch Linux and GNOME 51.2 carried LTE traffic on a roaming MEO SIM. Version 2.3 was confirmed working. Version 2.4 keeps that connection logic and adds a full installer and English and German messages. It defaults to English unless the active message locale is German.
 
+### GNOME extension preview · 2.4
+
+These illustrations use the 2.4 interface code with sample data. The layout is a reconstruction. Open the arrow beside **LTE · L850** to see the signal and serving network or choose **APN and profiles…**.
+
+<p align="center">
+  <img src="images/gnome/quick-settings-en.png" width="41%" alt="LTE menu showing the MEO profile, signal strength and Telekom.de as the serving network">
+  <img src="images/gnome/preferences-en.png" width="51%" alt="Profile preferences showing the MEO slot, internet APN and a 30-second signal refresh interval">
+</p>
+
+<details>
+<summary>Original screenshot from Michael Ruck’s project</summary>
+
+<p align="center">
+  <img src="images/gnome/upstream-toggle.png" width="342" alt="Orange Mobile Data toggle from the original GNOME extension">
+</p>
+
+The original extension puts the operator and signal on the tile. Version 2.4 moves the details into the menu and adds a profile picker.
+
+Unmodified [screenshot by Michael Ruck](https://github.com/michaelruck/fibocom-l850-gnome-lte/blob/92399c946a95043f1099edae2fdb6d6d5e16a0fd/docs/screenshot-toggle.png) from *fibocom-l850-gnome-lte* · [GPL-3.0-or-later](gnome/LICENSE).
+
+</details>
+
 ## USB recovery and firmware update
 
 A documented, hardware-tested recovery for a Fibocom L850-GL (Intel XMM7360) that enumerates on PCIe but exposes no usable modem interfaces. The recovery uses the modem's **native USB bootloader** rather than Windows' PCIe USB device emulation.

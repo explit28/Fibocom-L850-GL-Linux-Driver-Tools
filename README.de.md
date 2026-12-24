@@ -17,6 +17,28 @@ Die Erweiterung steuert LTE über die GNOME-Schnelleinstellungen. Sie verwaltet 
 
 Version 2.3 funktionierte auf dem X380 Yoga mit 16 GB RAM, coreboot und GNOME 51.2. Version 2.4 unterstützt eine Neuinstallation und das direkte Update von 2.3. Bei deutscher Systemsprache erscheint die Oberfläche automatisch auf Deutsch. Sonst verwendet sie Englisch.
 
+### Vorschau der GNOME-Erweiterung 2.4
+
+Die Abbildungen zeigen das Menü und die APN-Einstellungen mit Beispieldaten. Beschriftungen und Werte stammen aus dem 2.4-Code. Das Layout ist nachgebildet.
+
+<p align="center">
+  <img src="images/gnome/quick-settings-de.png" width="41%" alt="LTE-Menü mit Profil MEO, Signalstärke und besuchtem Netz Telekom.de">
+  <img src="images/gnome/preferences-de.png" width="51%" alt="APN-Einstellungen mit dem Profil MEO, dem APN internet und einem Abfrageintervall von 30 Sekunden">
+</p>
+
+<details>
+<summary>Original-Screenshot aus Michael Rucks Projekt</summary>
+
+<p align="center">
+  <img src="images/gnome/upstream-toggle.png" width="342" alt="Oranger Mobile-Data-Schalter der ursprünglichen GNOME-Erweiterung">
+</p>
+
+Der ursprüngliche Schalter zeigt Netz und Signal direkt in der Kachel. In Version 2.4 öffnet der Pfeil neben „LTE · L850“ weitere Details und die Profilverwaltung.
+
+Unveränderter [Screenshot von Michael Ruck](https://github.com/michaelruck/fibocom-l850-gnome-lte/blob/92399c946a95043f1099edae2fdb6d6d5e16a0fd/docs/screenshot-toggle.png) aus *fibocom-l850-gnome-lte* · [GPL-3.0-or-later](gnome/LICENSE).
+
+</details>
+
 ## USB-Recovery und Firmware-Update
 
 Am 24.12.2026 auf einem ThinkPad X380 Yoga (8 GB, i7-8550U, originales Lenovo-BIOS, Ubuntu mit Kernel 6.8.0-149-generic) erfolgreich getestet. Das Modem war über PCIe sichtbar, stellte aber keine WWAN-Schnittstellen zur Verfügung. Die Wiederherstellung über den nativen USB-Bootloader und das anschließende Update funktionierten. Nach vollständiger Stromunterbrechung meldete ModemManager Firmware **18500.5001.07.05.27.30**. Auf dem zweiten X380 Yoga mit 16 GB RAM und coreboot funktionierte die LTE-Datenverbindung anschließend unter Arch Linux mit SPAT.

@@ -4,6 +4,25 @@ Control LTE from GNOME Quick Settings or the terminal on Arch Linux. This packag
 
 **Choose this package for a clean installation or an upgrade from 2.3.** A working modem needs no firmware flash. The 2.3 connection logic has been used on a ThinkPad X380 Yoga with GNOME 51.2. The 2.4 localization and installer have not yet been verified on that hardware.
 
+## GNOME extension preview · 2.4
+
+These illustrations use the 2.4 interface code with sample data. The layout is a reconstruction. Open the arrow beside **LTE · L850** to see the signal and serving network or choose **APN and profiles…**.
+
+<p align="center">
+  <img src="../images/gnome/quick-settings-en.png" width="41%" alt="LTE menu showing the MEO profile, signal strength and Telekom.de as the serving network">
+  <img src="../images/gnome/preferences-en.png" width="51%" alt="Profile preferences showing the MEO slot, internet APN and a 30-second signal refresh interval">
+</p>
+
+### Original screenshot from Michael Ruck’s project
+
+<p align="center">
+  <img src="../images/gnome/upstream-toggle.png" width="342" alt="Orange Mobile Data toggle from the original GNOME extension">
+</p>
+
+The original extension puts the operator and signal on the tile. Version 2.4 moves the details into the menu and adds a profile picker.
+
+Unmodified [screenshot by Michael Ruck](https://github.com/michaelruck/fibocom-l850-gnome-lte/blob/92399c946a95043f1099edae2fdb6d6d5e16a0fd/docs/screenshot-toggle.png) from *fibocom-l850-gnome-lte* · [GPL-3.0-or-later](LICENSE).
+
 ## Before installation
 
 Use your regular GNOME account. You need sudo for installation, a running systemd system with logind, GNOME Shell 51, iproute2, Python, pyroute2, configargparse and Python D-Bus bindings. The installer targets the Arch packages and filesystem layout below. The reference build used SPAT commit 27c1b26.
