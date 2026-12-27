@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-shot L850-GL recovery on the tested original-BIOS X380 Yoga."""
+"""L850-GL 27.30 update on the tested original-BIOS X380 Yoga."""
 import argparse
 import datetime
 import hashlib
@@ -7,6 +7,9 @@ import pathlib
 import subprocess
 import sys
 import os
+import shutil
+
+os.environ.update(PATH="/usr/sbin:/usr/bin:/sbin:/bin", LC_ALL="C")
 
 DIR = pathlib.Path(__file__).resolve().parent
 FW = "18500.5001.00.05.27.30_5003.11_Secureboot.fls"
@@ -28,39 +31,51 @@ def read(path):
 
 def verify():
     if os.geteuid() != 0:
-        raise RuntimeError("Als root starten: sudo python3 recover.py --check")
+        raise RuntimeError("Run sudo python3 -I recover.py --check")
     if os.uname().machine != "x86_64":
-        raise RuntimeError("Original-Tool benötigt x86_64.")
+        raise RuntimeError("Vendor tools require x86_64 Linux.")
     for name, digest in HASHES.items():
+        if (DIR / name).is_symlink() or not (DIR / name).is_file():
+            raise RuntimeError(f"Expected a regular file: {name}")
         if hashlib.sha256((DIR/name).read_bytes()).hexdigest() != digest:
-            raise RuntimeError("SHA256 stimmt nicht: " + name)
+            raise RuntimeError("SHA256 mismatch for " + name)
     bios = read(pathlib.Path("/sys/class/dmi/id/bios_vendor"))
     if bios.upper() != "LENOVO":
-        raise RuntimeError(f"Nur für Original-Lenovo-BIOS vorgesehen, erkannt: {bios}")
+        raise RuntimeError(f"Original Lenovo BIOS required. Found {bios}")
+    dmi = pathlib.Path("/sys/class/dmi/id")
+    product = read(dmi / "product_name").upper()
+    if not product.startswith(("20LH", "20LJ")):
+        raise RuntimeError("Only ThinkPad X380 Yoga machine types 20LH and 20LJ are supported.")
+    for program in ("setpci", "modprobe", "ldd", "stdbuf", "systemctl"):
+        if not shutil.which(program):
+            raise RuntimeError(f"Missing program: {program}")
+    for tool in ("FlsTool", "MiniDownloadTool"):
+        if not os.access(DIR / tool, os.X_OK):
+            raise RuntimeError("Run chmod +x FlsTool MiniDownloadTool in the extracted directory.")
     matches = [
         p for p in P.iterdir()
         if read(p/"vendor") == "0x8086" and read(p/"device") == "0x7360"
     ]
     if len(matches) != 1:
-        raise RuntimeError(f"Genau ein XMM7360 erwartet, gefunden: {len(matches)}")
+        raise RuntimeError(f"Expected exactly one XMM7360. Found {len(matches)}")
     modem = matches[0]
     if (read(modem/"subsystem_vendor"), read(modem/"subsystem_device")) != ("0x8086", "0x0020"):
-        raise RuntimeError("Subsystem passt nicht zur 5003-Firmware.")
+        raise RuntimeError("Subsystem does not match Lenovo 5003.")
     if modem.resolve().parent.name != ROOT:
-        raise RuntimeError(f"Unerwarteter PCIe-Root-Port: {modem.resolve().parent.name}")
+        raise RuntimeError(f"Unexpected PCIe root port: {modem.resolve().parent.name}")
     path = read(modem/"firmware_node/path")
     if path not in (r"\_SB_.PCI0.RP12.PXSX", r"\_SB.PCI0.RP12.PXSX"):
-        raise RuntimeError(f"Unerwarteter ACPI-Pfad: {path}")
+        raise RuntimeError(f"Unexpected ACPI path: {path}")
     ctrl = int(run("setpci", "-s", ROOT, "CAP_EXP+10.w"), 16)
     if ctrl != 0x0042:
-        raise RuntimeError(f"Link Control ist {ctrl:04x}, erwartet 0042. Vor dem Flash prüfen.")
+        raise RuntimeError(f"Link Control is {ctrl:04x}. Expected 0042. Check hardware before proceeding.")
     for p in pathlib.Path("/sys/bus/usb/devices").iterdir():
         try:
             pair = (read(p/"idVendor"), read(p/"idProduct"))
         except OSError:
             continue
         if pair in USB_IDS:
-            raise RuntimeError(f"Bereits vorhandener Flashloader {pair} an {p.name}; keinen automatischen Reset ausführen.")
+            raise RuntimeError(f"Flash loader {pair} already present at {p.name}. Refusing a second reset.")
     supplies = pathlib.Path("/sys/class/power_supply")
     batteries = []
     mains = []
@@ -74,38 +89,39 @@ def verify():
         except (OSError, ValueError):
             continue
     if not batteries or max(batteries) < 25 or not any(mains):
-        raise RuntimeError("Akku (mindestens 25 %) und angeschlossenes Netzteil erforderlich.")
+        raise RuntimeError("Connect AC power and a battery charged to at least 25%.")
     deps = run("ldd", str(DIR/"MiniDownloadTool"))
     if "not found" in deps:
         raise RuntimeError(deps)
-    print(f"OK: {modem.name}, Subsystem 8086:0020, Root-Port {ROOT}, {path}, Link Control {ctrl:04x}.", flush=True)
+    print(f"OK: {modem.name}, Subsystem 8086:0020, root port {ROOT}, {path}, Link Control {ctrl:04x}.", flush=True)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true", help="Nur prüfen; kein Reset, kein Flash.")
-    mode.add_argument("--flash", action="store_true", help="Einmaliger Reset und Firmware-Schreibversuch.")
+    mode.add_argument("--check", action="store_true", help="Check hardware and files without resetting or flashing.")
+    mode.add_argument("--flash", action="store_true", help="Attempt one modem reset and firmware write.")
     args = parser.parse_args()
+    os.umask(0o077)
     verify()
     if args.check:
         return 0
-    if subprocess.run(["systemctl", "is-active", "--quiet", "ModemManager"]).returncode == 0:
-        raise RuntimeError("Vor dem Update ModemManager anhalten: sudo systemctl stop ModemManager")
-    print("ACHTUNG: Modem-Firmware wird möglicherweise geschrieben. Akku einsetzen, Netzteil anschließen; nicht abbrechen.", flush=True)
-    if input("FLASH eingeben, um zu starten: ") != "FLASH":
+    if run("systemctl", "show", "ModemManager.service", "-p", "ActiveState", "--value") != "inactive":
+        raise RuntimeError("Stop ModemManager before flashing: sudo systemctl stop ModemManager")
+    print("WARNING: This writes modem firmware. Keep the battery and AC connected. Do not interrupt.", flush=True)
+    if input("Type FLASH to proceed: ") != "FLASH":
         return 1
+    verify()
     os.chdir(DIR)
-    for name in ("MiniDownloadTool", "FlsTool"):
-        (DIR/name).chmod(0o755)
     # Convert the verified image afresh, before USB polling begins.
     converted = DIR/(FW+"3")
-    converted.unlink(missing_ok=True)
+    if converted.exists() or converted.is_symlink():
+        raise RuntimeError("Existing conversion found. Use a fresh directory.")
     subprocess.run(["./FlsTool", "--to-fls3", FW], check=True)
     if not converted.is_file() or converted.stat().st_size == 0:
-        raise RuntimeError("Firmware-Konvertierung fehlgeschlagen.")
+        raise RuntimeError("Conversion to FLS3 failed.")
     subprocess.run(["modprobe", "acpi_call"], check=True)
     if not pathlib.Path("/proc/acpi/call").is_file():
-        raise RuntimeError("/proc/acpi/call fehlt.")
+        raise RuntimeError("Missing /proc/acpi/call.")
     if pathlib.Path("/sys/module/iosm").exists():
         subprocess.run(["modprobe", "-r", "iosm"], check=True)
     log = DIR/("flash-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ".log")
@@ -116,7 +132,7 @@ def main():
             print(line, flush=True)
             out.write(line + "\n")
 
-        report(f"Starte USB-Downloader; Log: {log}")
+        report(f"Starting USB downloader. Log: {log}")
         proc = subprocess.Popen(
             ["stdbuf", "-oL", "-eL", "./MiniDownloadTool", converted.name],
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -130,21 +146,21 @@ def main():
                 reset = True
                 try:
                     # Only change the Link Disable bit, as tested on this Yoga.
-                    report("Downloader wartet – deaktiviere PCIe-Link und löse EINEN ACPI-Reset aus.")
+                    report("Downloader ready. Disabling the PCIe link and requesting one ACPI reset.")
                     subprocess.run(["setpci", "-s", ROOT, "CAP_EXP+10.w=0010:0010"], check=True)
                     pathlib.Path("/proc/acpi/call").write_text(ACPI)
                     acpi_result = read(pathlib.Path("/proc/acpi/call")).rstrip("\x00").strip()
-                    report(f"ACPI-Rückgabe: {acpi_result}")
+                    report(f"ACPI response: {acpi_result}")
                     if acpi_result != "0x0":
-                        report("ACPI-Rückgabe unerwartet. Kein weiterer Reset.")
+                        report("Unexpected ACPI response. No further reset.")
                 except (OSError, subprocess.SubprocessError) as exc:
-                    report(f"Reset-Fehler: {exc}. Kein weiterer Versuch; Downloader läuft bis zum eigenen Ende.")
+                    report(f"Reset error: {exc}. No retry. Wait for the downloader to exit.")
             if "Upgrade Success" in line:
                 success = True
         rc = proc.wait()
-        report(f"Downloader exit={rc}; Erfolgsmeldung={success}; Reset ausgelöst={reset}.")
-        report("Kein automatischer Neustart oder weiterer Reset. Log zuerst prüfen.")
-    return 0 if rc == 0 and success else 2
+        report(f"Downloader exit={rc}, success message={success}, reset requested={reset}.")
+        report("No automatic reboot or further reset. Check the log before proceeding.")
+    return 0 if rc == 0 and success and reset else 2
 
 if __name__ == "__main__":
     try:

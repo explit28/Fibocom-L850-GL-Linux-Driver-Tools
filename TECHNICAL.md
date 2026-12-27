@@ -1,4 +1,6 @@
-# Technical details / Technische Details
+# L850-GL technical notes
+
+[Native IOSM setup](docs/iosm.md) · [Firmware instructions](docs/firmware.md)
 
 ## Observed problem and solution
 
@@ -6,21 +8,9 @@ A modem may appear as an Intel XMM7360 PCIe device without exposing WWAN ports t
 
 Under Linux, disabling the PCIe link and invoking the Lenovo ACPI device reset produced a native USB bootloader 8087:07f5 for approximately 1.2 seconds. Polling with lsusb after a delay missed it. Analysis of the original MiniDownloadTool showed libusb enumeration and explicit support for 8087:07f5, with a 100 ms polling interval and nominal 60 s detection timeout. We did not change the original downloader protocol or executable.
 
-The Python wrapper verifies SHA256 hashes, hardware IDs (including the Lenovo subsystem), ACPI path, root port, Link Control and power. It invokes FlsTool to convert the signed FLS2 file to FLS3; then it starts MiniDownloadTool, waits for its readiness text, disables Link Control bit 0x10 and calls the ACPI reset once. This catches the native flashloader before it disappears.
+The wrappers verify the hardware layout, file hashes and power state. They use FlsTool to convert FLS2 to FLS3, wait for the downloader, set the Link Disable bit (0x10) and request the ACPI reset once. A successful write still requires restoring the link and a cold start. Follow the [firmware guide](docs/firmware.md) in order.
 
-For reference, the previously observed diagnostic sequence (do **not** run it concurrently with a flash or repeat it blindly):
-
-```bash
-sudo modprobe acpi_call
-sudo modprobe -r iosm
-sudo setpci -s 00:1d.3 CAP_EXP+10.w
-sudo setpci -s 00:1d.3 CAP_EXP+10.w=0010:0010
-printf '%s' '\_SB_.PCI0.RP12.PXSX._RST' | sudo tee /proc/acpi/call
-sudo cat /proc/acpi/call
-sudo dmesg | grep -Ei '8087|07f5'
-```
-
-Use the automated wrapper for actual firmware writing. Do not disable Link Control or execute a reset while a flash is in progress. This procedure is targeted to the verified X380 Yoga mapping. The wrapper never automatically repeats a reset or power-cycles the system.
+The logs below come from the original hardware runs. The current wrappers have English messages and trim trailing NUL bytes in the reset response. Offline tests cover the revised packaging and simulated downloader flow. No additional hardware flash was performed for this revision.
 
 ## Successful observed log excerpts
 
@@ -87,15 +77,4 @@ Related prior work: [xmm7360-usb-modeswitch](https://github.com/xmm7360/xmm7360-
 
 ## Limitations
 
-- This is a device-specific recovery recipe, not a general L850 flashing service.
-- The 20.86 wrapper can report an unexpected ACPI `0x0` return even after a successful reset. Check the downloader result. The 27.30 wrapper strips trailing NUL characters before comparing the value.
-- The older firmware should not be assumed to be safe on other module versions or to bypass any firmware anti-rollback mechanism.
-
-## LTE operation with SPAT
-
-- **Driver detection.** Verify that the PCI class and subsystem are populated before diagnosing the desktop extension. The GNOME helper expects the `xmm7360` driver, `wwan0` and `/dev/xmm0/rpc`.
-- **Roaming.** The displayed operator identifies the serving network. The SIM provider may differ.
-- **Data channel.** When NetworkManager has no device path for `wwan0`, the SPAT D-Bus handoff can fail with a `devpath` error. The helper skips this handoff, checks the modem’s setup response and adds a missing IPv4 default route with metric 1000.
-- **Reconnection.** The modem can retain a data session while the interface is down. The helper checks whether the existing session can be reused before opening a second channel. If the network session expires, the interface can still have an address and route. Check traffic through `wwan0` and DNS separately.
-
-See the [GNOME guide](gnome/README.md) and [package contents](gnome/packages/README.md) for permissions, commands and limitations.
+Only the tested original-BIOS mapping and the Lenovo 5003 firmware family are covered. Recovery is an emergency procedure. Firmware downgrade support and safe rollback are not established. The signed images and both vendor executables remain byte-for-byte unchanged.
