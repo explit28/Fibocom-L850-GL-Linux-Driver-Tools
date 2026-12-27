@@ -50,9 +50,6 @@ python3 -I tools/L850-Native.py verify
 
 ## Optional firmware tools
 
-> [!WARNING]
-> **Only for the Lenovo 5003 module in a ThinkPad X380 Yoga with the original Lenovo BIOS and the verified PCIe and ACPI layout.** Flashing can permanently disable the modem. Routine IOSM setup does not require either archive.
-
 | Download | Intended use | Source |
 | --- | --- | --- |
 | [L850-USB-Recovery-5003.zip](https://github.com/explit28/Fibocom-L850-GL-Linux-Driver-Tools/raw/main/L850-USB-Recovery-5003.zip) | Emergency recovery · 20.86 / 5003.05 | [Python wrapper](recover-20.86.py) |
